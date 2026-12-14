@@ -1,0 +1,47 @@
+# รันบน NAS (UGREEN / Synology / QNAP) ด้วย Docker Compose
+# - bot: เซิร์ฟเวอร์บอท ใช้ image Node.js ทางการ ติดตั้ง dependency เองตอนเริ่ม ไม่ต้อง build
+# - tunnel: Cloudflare Tunnel เปิดลิงก์ HTTPS ให้ Facebook ส่ง webhook เข้ามาได้ โดยไม่ต้องเปิดพอร์ตเราเตอร์
+# ค่าทั้งหมดอยู่ในไฟล์ .env (ดู .env.example) รวมถึง TUNNEL_TOKEN
+
+services:
+  bot:
+    image: node:22-alpine
+    container_name: gee-messenger-bot
+    working_dir: /app
+    command: sh -c "npm ci --omit=dev --no-audit --no-fund && exec npm start"
+    env_file: .env
+    environment:
+      TZ: Asia/Bangkok
+      NODE_ENV: production
+      TRUST_PROXY: 172.30.57.10   # เชื่อ X-Forwarded-* จาก cloudflared เท่านั้น (ใช้คำนวณ https และกันเดารหัสผ่าน)
+    volumes:
+      - ./:/app            # โค้ด + ฐานข้อมูลใน ./data (สำรองด้วย snapshot ของ NAS ได้)
+    ports:
+      - "3000:3000"        # เปิดหน้าแอดมินในวง LAN ได้ที่ http://<IP ของ NAS>:3000/admin
+    restart: unless-stopped
+    networks:
+      gee: {}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: gee-messenger-tunnel
+    command: tunnel --no-autoupdate run
+    env_file: .env         # อ่านค่า TUNNEL_TOKEN
+    depends_on:
+      - bot
+    restart: unless-stopped
+    networks:
+      gee:
+        ipv4_address: 172.30.57.10
+
+networks:
+  gee:
+    ipam:
+      config:
+        - subnet: 172.30.57.0/24   # ถ้าชนกับวงแลนที่มีอยู่ เปลี่ยนเลขชุดนี้และ TRUST_PROXY ให้ตรงกัน

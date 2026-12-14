@@ -1,0 +1,20 @@
+{
+  "name": "gee-messenger-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Facebook Messenger bot that drafts replies with Claude and waits for admin approval",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "test:e2e": "node --disable-warning=ExperimentalWarning scripts/e2e-test.js",
+    "compare": "node --disable-warning=ExperimentalWarning scripts/compare-ai.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "express": "^4.21.2",
+    "web-push": "^4.0.0"
+  }
+}

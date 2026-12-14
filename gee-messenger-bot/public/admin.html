@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GEE แชทลูกค้า</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1c1f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GEE แชท">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ======================= tokens — LINE OA–style: white surfaces, green accents, light-green outgoing bubbles */
+:root {
+  --bg: #f5f6f7; --surface: #ffffff; --surface-2: #f3f4f6; --surface-3: #e9ebee;
+  --border: #e6e8eb; --border-strong: #d2d6db;
+  --text: #111111; --text-2: #50565e; --text-3: #8c929b;
+  --brand: #06c755; --brand-strong: #04a645; --brand-ink: #ffffff; --brand-soft: #e8f8ee; --brand-text: #05893a;
+  --amber: #a15800; --amber-soft: #fff3db; --red: #e0353b; --red-text: #c4232a; --red-soft: #fdecec; --blue: #1e5fd6; --blue-soft: #ebf2ff;
+  --note: #fff7d6; --note-ink: #6a4d00;
+  --chat-bg: #eef1f4; --bubble-in: #ffffff; --bubble-in-ink: #111111; --bubble-out: #c6f4d4; --bubble-out-ink: #0d2416;
+  --messenger: #0866ff; --line: #06c755;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, .18);
+  --r: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111214; --surface: #1a1c1f; --surface-2: #222529; --surface-3: #2c3035;
+    --border: #2c2f34; --border-strong: #3a3f46;
+    --text: #f1f2f4; --text-2: #b8bdc5; --text-3: #8a9099;
+    --brand: #06c755; --brand-strong: #06c755; --brand-ink: #03210e; --brand-soft: #143322; --brand-text: #4fdc8b;
+    --amber: #f4b650; --amber-soft: #33270f; --red: #ff6b6f; --red-text: #ff8b8e; --red-soft: #3a1a1c; --blue: #8db6ff; --blue-soft: #18243a;
+    --note: #2f2913; --note-ink: #f1d98d;
+    --chat-bg: #141618; --bubble-in: #2a2d32; --bubble-in-ink: #f1f2f4; --bubble-out: #1f5a37; --bubble-out-ink: #eafff1;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5); --shadow-lg: 0 12px 36px rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111214; --surface: #1a1c1f; --surface-2: #222529; --surface-3: #2c3035;
+  --border: #2c2f34; --border-strong: #3a3f46;
+  --text: #f1f2f4; --text-2: #b8bdc5; --text-3: #8a9099;
+  --brand: #06c755; --brand-strong: #06c755; --brand-ink: #03210e; --brand-soft: #143322; --brand-text: #4fdc8b;
+  --amber: #f4b650; --amber-soft: #33270f; --red: #ff6b6f; --red-text: #ff8b8e; --red-soft: #3a1a1c; --blue: #8db6ff; --blue-soft: #18243a;
+  --note: #2f2913; --note-ink: #f1d98d;
+  --chat-bg: #141618; --bubble-in: #2a2d32; --bubble-in-ink: #f1f2f4; --bubble-out: #1f5a37; --bubble-out-ink: #eafff1;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .5); --shadow-lg: 0 12px 36px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* ======================= base */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text); overflow: hidden;
+  font: 14.5px/1.6 "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i.sm { width: 16px; height: 16px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border-strong); font-weight: 500; white-space: nowrap; transition: background .12s; }
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn.primary { background: var(--brand-strong); color: var(--brand-ink); border-color: var(--brand-strong); font-weight: 700; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--brand-strong); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.btn.quiet-danger { background: transparent; border-color: transparent; color: var(--text-3); }
+.btn.quiet-danger:hover:not(:disabled) { color: var(--red-text); background: var(--red-soft); }
+.btn.lg { height: 42px; padding: 0 26px; font-size: 15px; }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 13px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 6px; display: inline-grid; place-items: center; color: var(--text-2); position: relative; flex: none; }
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn .dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid var(--surface); }
+
+.chip { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 4px; font-size: 12px; font-weight: 500;
+  background: var(--surface-2); color: var(--text-2); white-space: nowrap; border: 1px solid var(--border); }
+.chip svg.i.sm { width: 13px; height: 13px; }
+.chip.brand { background: var(--brand-soft); color: var(--brand-text); border-color: transparent; }
+.chip.amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.chip.red { background: var(--red-soft); color: var(--red-text); border-color: transparent; }
+.chip.blue { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+button.chip { cursor: pointer; }
+.chtag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-3); }
+.chtag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--messenger); }
+.chtag.line::before { background: var(--line); }
+
+/* ======================= layout: chat list | chat room | customer info */
+.app { display: grid; grid-template-columns: 340px minmax(0, 1fr) 300px; height: 100%; }
+.side { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--surface); border-right: 1px solid var(--border); }
+.main { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--chat-bg); }
+.info { min-height: 0; overflow-y: auto; background: var(--surface); border-left: 1px solid var(--border); }
+@media (max-width: 1199px) { .app { grid-template-columns: 330px minmax(0, 1fr); } .info { display: none; } }
+
+.side-head { padding: max(10px, env(safe-area-inset-top)) 14px 0 max(14px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); }
+.brandrow { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.brandrow img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); }
+.brandrow .grow { flex: 1; min-width: 0; }
+.brandrow h1 { font-size: 16px; font-weight: 700; margin: 0; line-height: 1.25; }
+.brandrow .sub { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brandrow .sub.off { color: var(--red-text); }
+.search { position: relative; }
+.search > svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-3); }
+.search input { width: 100%; height: 36px; border-radius: 6px; border: 1px solid transparent; background: var(--surface-2); padding: 0 36px 0 34px; }
+.search input:focus { outline: none; border-color: var(--brand); background: var(--surface); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search .clear { position: absolute; right: 2px; top: 2px; width: 32px; height: 32px; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 8px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { position: relative; height: 40px; padding: 0 7px; font-size: 14px; white-space: nowrap; font-weight: 500; color: var(--text-3); display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--text); font-weight: 700; }
+.tab.on::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand); }
+.tab .n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+.tab .n:empty { display: none; }
+.tab.red .n { background: var(--red); }
+.tab.gray .n { background: var(--text-3); }
+.subfilters { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.subfilters .cf { height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12.5px; color: var(--text-2); border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none; }
+.subfilters .cf.on { border-color: var(--brand); color: var(--brand-text); background: var(--brand-soft); font-weight: 600; }
+.subfilters .grow { flex: 1; }
+.subfilters .sortb { display: inline-flex; align-items: center; gap: 4px; color: var(--text-3); font-size: 12.5px; padding: 3px 4px; border-radius: 4px; white-space: nowrap; flex: none; }
+.subfilters .sortb:hover { color: var(--text); background: var(--surface-2); }
+.listinfo { font-size: 12px; color: var(--text-3); padding: 6px 14px 2px; }
+.listinfo:empty { display: none; }
+
+.list { flex: 1; overflow-y: auto; padding-bottom: max(12px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+.empty { text-align: center; color: var(--text-3); padding: 56px 24px; }
+.empty .big { font-size: 40px; margin-bottom: 6px; }
+.empty b { display: block; color: var(--text-2); font-size: 15px; margin-bottom: 4px; }
+
+.item { display: flex; gap: 12px; padding: 11px 14px; cursor: pointer; position: relative; border-bottom: 1px solid transparent; }
+.item:hover { background: var(--surface-2); }
+.item.sel { background: var(--brand-soft); }
+.item.kb { box-shadow: inset 3px 0 0 var(--brand); }
+.avatar { width: 46px; height: 46px; border-radius: 50%; flex: none; position: relative; display: grid; place-items: center; font-weight: 600; color: #fff; font-size: 17px; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.avatar .chdot { position: absolute; right: -1px; bottom: -1px; width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--surface); background: var(--messenger); }
+.avatar .chdot.line { background: var(--line); }
+.avatar.sm { width: 32px; height: 32px; font-size: 13px; }
+.avatar.sm .chdot { display: none; }
+.avatar.lg { width: 72px; height: 72px; font-size: 26px; }
+.avatar.lg .chdot { width: 20px; height: 20px; border-width: 3px; }
+.item .who { flex: 1; min-width: 0; }
+.item .top { display: flex; align-items: baseline; gap: 8px; }
+.item .name { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.item .time { font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.item .time.amber { color: var(--amber); font-weight: 600; }
+.item .time.red { color: var(--red-text); font-weight: 700; }
+.item .time.brand { color: var(--brand-text); font-weight: 600; }
+.item .row2 { display: flex; align-items: center; gap: 8px; }
+.item .last { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.item .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--brand); color: #fff; font-size: 11.5px; font-weight: 700; display: inline-grid; place-items: center; flex: none; }
+.item .badge.red { background: var(--red); }
+.item .badge.dot { min-width: 10px; width: 10px; height: 10px; padding: 0; }
+.item .dline { font-size: 12.5px; color: var(--brand-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; display: flex; gap: 4px; align-items: center; }
+.item .dline span { overflow: hidden; text-overflow: ellipsis; }
+.item .meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; align-items: center; }
+.item .meta .mini { height: 22px; font-size: 12px; padding: 0 8px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--surface); }
+.item .meta .mini:hover { border-color: var(--brand); color: var(--brand-text); }
+.skel-item { display: flex; gap: 12px; padding: 12px 14px; }
+.skel-item .a { width: 46px; height: 46px; border-radius: 50%; }
+.skel-item .l { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.sk { background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)); background-size: 200% 100%; animation: sh 1.2s infinite linear; border-radius: 4px; height: 12px; }
+@keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ======================= chat room */
+.chat-head { display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) 12px 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); min-height: 56px; }
+.chat-head .back { display: none; }
+.chat-head .who { flex: 1; min-width: 0; }
+.chat-head .name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; min-width: 0; line-height: 1.3; }
+.chat-head .name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-head .summary { font-size: 12.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-head .tools { display: flex; gap: 2px; align-items: center; }
+.chat-head .tools .infobtn { display: none; }
+@media (max-width: 1199px) { .chat-head .tools .infobtn { display: inline-grid; } }
+.subbar { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.subbar:empty { display: none; }
+.thread { flex: 1; overflow-y: auto; padding: 10px 16px 12px; display: flex; flex-direction: column; overscroll-behavior: contain; }
+.day { align-self: center; font-size: 11.5px; color: var(--text-2); background: rgba(0, 0, 0, .06); padding: 1px 12px; border-radius: 10px; margin: 14px 0 10px; }
+:root[data-theme="dark"] .day { background: rgba(255, 255, 255, .08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .day { background: rgba(255, 255, 255, .08); } }
+.mrow { display: flex; align-items: flex-end; gap: 6px; margin-top: 3px; }
+.mrow.first { margin-top: 10px; }
+.mrow.in { justify-content: flex-start; }
+.mrow.out { justify-content: flex-end; }
+.mrow .mav { width: 32px; flex: none; align-self: flex-start; }
+.mrow .mcol { display: flex; flex-direction: column; max-width: min(70%, 520px); min-width: 0; }
+.mrow .mname { font-size: 11.5px; color: var(--text-3); margin: 0 0 2px 4px; }
+.mtime { font-size: 10.5px; color: var(--text-3); white-space: nowrap; line-height: 1.3; padding-bottom: 2px; }
+.mrow.out .mtime { text-align: right; }
+.bubble { padding: 8px 12px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; box-shadow: var(--shadow); }
+.mrow.in .bubble { background: var(--bubble-in); color: var(--bubble-in-ink); }
+.mrow.out .bubble { background: var(--bubble-out); color: var(--bubble-out-ink); }
+.mrow.in.first .bubble { border-top-left-radius: 4px; }
+.mrow.out.first .bubble { border-top-right-radius: 4px; }
+.bubble.media { padding: 0; background: transparent !important; box-shadow: none; }
+.bubble img { display: block; max-width: 220px; max-height: 300px; border-radius: 14px; cursor: zoom-in; background: var(--surface-2); }
+.bubble img.sticker { max-width: 110px; cursor: default; background: none; }
+.bubble .att { font-size: 13.5px; }
+.bubble a { color: inherit; }
+.tnote { align-self: center; width: min(92%, 520px); background: var(--note); color: var(--note-ink); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin: 10px 0; white-space: pre-wrap; }
+.tnote b { font-weight: 700; }
+.tnote .x { float: right; opacity: .6; font-size: 12px; padding: 0 4px; }
+
+/* input area (like LINE OA's message box) */
+.composer { background: var(--surface); border-top: 1px solid var(--border); padding: 8px 16px max(10px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow-y: auto; }
+.composer > * { flex-shrink: 0; }
+.ctool { display: flex; align-items: center; gap: 2px; margin: 0 -6px; }
+.ctool .tb { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 8px; border-radius: 6px; color: var(--text-2); font-size: 13px; white-space: nowrap; flex: none; }
+.ctool .tb:hover { background: var(--surface-2); color: var(--text); }
+.ctool .tb.on { color: var(--brand-text); background: var(--brand-soft); }
+.ctool .grow { flex: 1; }
+.ctool .state { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--brand-text); padding-right: 6px; min-width: 0; }
+.ctool .state span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctool .state.manual { color: var(--text-3); }
+.note { display: flex; gap: 8px; padding: 7px 10px; border-radius: 6px; font-size: 13px; background: var(--amber-soft); color: var(--amber); white-space: pre-wrap; }
+.note.red { background: var(--red-soft); color: var(--red-text); }
+.note.blue { background: var(--blue-soft); color: var(--blue); }
+.note svg { margin-top: 2px; }
+.note .lbl { font-weight: 700; display: block; font-size: 12px; opacity: .85; }
+.note.clamp > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+textarea.editor { width: 100%; min-height: 84px; max-height: 40vh; resize: none; border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; background: var(--surface); line-height: 1.6; }
+textarea.editor:focus { outline: none; border-color: var(--brand); }
+.aitools { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 8px; background: var(--surface-2); }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.quick .q { height: 28px; padding: 0 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-2); font-size: 12.5px; }
+.quick .q:hover { border-color: var(--brand); color: var(--brand-text); }
+.instr { display: flex; gap: 6px; }
+.instr input { flex: 1; min-width: 0; height: 34px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); padding: 0 10px; }
+.instr input:focus { outline: none; border-color: var(--brand); }
+.actions { display: flex; align-items: center; gap: 8px; position: sticky; bottom: calc(-1 * max(10px, env(safe-area-inset-bottom))); background: var(--surface);
+  margin: 0 -16px calc(-1 * max(10px, env(safe-area-inset-bottom))); padding: 6px 16px max(10px, env(safe-area-inset-bottom)); z-index: 2; }
+.composer.scrolled .actions { box-shadow: 0 -6px 10px -8px rgba(0, 0, 0, .25); }
+.actions .count { font-size: 12px; color: var(--text-3); margin-right: auto; }
+.actions .btn.primary { min-width: 120px; }
+.skeleton { display: flex; flex-direction: column; gap: 8px; }
+
+.placeholder { flex: 1; display: grid; place-items: center; color: var(--text-3); text-align: center; padding: 24px; }
+.placeholder img { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 14px; border: 1px solid var(--border); }
+.placeholder .kbd { margin-top: 18px; font-size: 12.5px; line-height: 2; }
+kbd { font: 11.5px ui-monospace, monospace; padding: 1px 6px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); color: var(--text-2); }
+
+/* customer info panel */
+.info-top { text-align: center; padding: 22px 16px 16px; border-bottom: 1px solid var(--border); }
+.info-top .avatar { margin: 0 auto 10px; }
+.info-top .nm { font-size: 16px; font-weight: 700; }
+.info-top .sub { margin-top: 4px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.isec { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.isec h4 { margin: 0 0 8px; font-size: 13px; color: var(--text-2); font-weight: 700; display: flex; align-items: baseline; gap: 6px; }
+.isec h4 small { font-weight: 400; color: var(--text-3); font-size: 11.5px; }
+.kv { display: grid; grid-template-columns: 92px 1fr; gap: 6px 8px; font-size: 13px; }
+.kv dt { color: var(--text-3); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.facts { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.facts li { font-size: 12.5px; padding: 3px 8px; border-radius: 4px; background: var(--surface-2); }
+.inote { background: var(--note); color: var(--note-ink); border-radius: 6px; padding: 7px 9px; font-size: 12.5px; margin-bottom: 6px; white-space: pre-wrap; }
+.inote .by { font-size: 11px; opacity: .75; display: flex; justify-content: space-between; }
+.inote .by button { opacity: .8; font-size: 11px; }
+.isec textarea { width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 9px; background: var(--surface); font-size: 13px; }
+.isec textarea:focus { outline: none; border-color: var(--brand); }
+.isec .row-end { display: flex; justify-content: flex-end; margin-top: 6px; }
+.info-empty { padding: 40px 20px; text-align: center; color: var(--text-3); font-size: 13px; }
+
+/* ======================= stats */
+.stats { flex: 1; overflow-y: auto; padding: 20px 20px max(24px, env(safe-area-inset-bottom)); background: var(--bg); }
+.seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
+.seg button { height: 30px; padding: 0 12px; font-size: 13px; color: var(--text-2); border-left: 1px solid var(--border-strong); }
+.seg button:first-child { border-left: 0; }
+.seg button.on { background: var(--brand-soft); color: var(--brand-text); font-weight: 700; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card .k { font-size: 13px; color: var(--text-2); }
+.card .v { font-size: 26px; font-weight: 700; line-height: 1.25; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.card .s { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.card.accent { border-color: var(--brand); }
+.card.accent .v { color: var(--brand-text); }
+h3.sec { font-size: 14px; margin: 4px 0 10px; }
+table.t { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-variant-numeric: tabular-nums; }
+.t th, .t td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.t th:first-child, .t td:first-child { text-align: left; }
+.t th { font-size: 12px; color: var(--text-2); font-weight: 700; background: var(--surface-2); }
+.t tr:last-child td { border-bottom: 0; }
+.hint { color: var(--text-3); font-size: 12.5px; margin-top: 12px; }
+
+/* ======================= overlays */
+.banner { display: flex; gap: 10px; align-items: center; padding: 8px 10px 8px 14px; font-size: 13px; background: var(--blue-soft); color: var(--blue); }
+.banner.warn { background: var(--red-soft); color: var(--red-text); }
+.banner span { flex: 1; }
+.banner .btn { height: 28px; }
+.menu { position: fixed; z-index: 40; width: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-lg); padding: 6px; }
+.menu .who { padding: 8px 12px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; font-size: 12.5px; color: var(--text-3); }
+.menu .who b { display: block; color: var(--text); font-size: 15px; }
+.menu > button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px; text-align: left; }
+.menu > button:hover { background: var(--surface-2); }
+.menu .sep { height: 1px; background: var(--border); margin: 4px 0; }
+.menu .themes { display: flex; gap: 4px; padding: 6px 8px 8px; }
+.menu .themes button { flex: 1; padding: 5px; border: 1px solid var(--border-strong); border-radius: 6px; font-size: 12.5px; }
+.menu .themes button.on { border-color: var(--brand); color: var(--brand-text); background: var(--brand-soft); font-weight: 700; }
+.menu .toggle { justify-content: space-between; }
+.menu .toggle > span { display: flex; gap: 10px; align-items: center; }
+.switch { width: 36px; height: 20px; border-radius: 999px; background: var(--surface-3); position: relative; flex: none; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: var(--shadow); transition: left .15s; }
+.switch.on { background: var(--brand); }
+.switch.on::after { left: 18px; }
+
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 50; display: grid; place-items: center; padding: 16px; animation: fade .15s; }
+@keyframes fade { from { opacity: 0; } }
+.sheet { width: 100%; max-width: 520px; max-height: min(82vh, 760px); background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+.sheet-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.sheet-head h3 { margin: 0; font-size: 16px; flex: 1; }
+.sheet-body { overflow-y: auto; padding: 8px; flex: 1; }
+.sheet-body.pad { padding: 16px; }
+.sheet-body.flush { padding: 0; }
+.sheet-foot { border-top: 1px solid var(--border); padding: 12px 16px max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.sheet-foot .label { font-size: 12.5px; color: var(--text-2); }
+.sheet .acts2 { display: flex; flex-direction: column; gap: 8px; }
+.tpl { display: flex; gap: 6px; align-items: flex-start; padding: 10px; border-radius: 8px; }
+.tpl:hover { background: var(--surface-2); }
+.tpl .body { flex: 1; min-width: 0; text-align: left; }
+.tpl .title { font-weight: 700; }
+.tpl .text { font-size: 13px; color: var(--text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: pre-wrap; }
+.lightbox { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .92); display: grid; place-items: center; padding: 16px; cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 6px; touch-action: pinch-zoom; }
+.lightbox a { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; color: #fff; font-size: 13px; background: rgba(255,255,255,.15); padding: 6px 12px; border-radius: 999px; text-decoration: none; }
+
+.toast { position: fixed; left: 50%; bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px)); transform: translateX(-50%); z-index: 70;
+  background: #2b2f33; color: #fff; border-radius: 8px; box-shadow: var(--shadow-lg); padding: 10px 14px; display: flex; align-items: center; gap: 12px;
+  max-width: calc(100% - 24px); width: max-content; font-size: 14px; overflow: hidden; animation: up .18s ease-out; }
+@keyframes up { from { transform: translate(-50%, 10px); opacity: 0; } }
+.toast.err { background: var(--red); color: #fff; }
+body.undoing #toast { bottom: max(80px, calc(env(safe-area-inset-bottom) + 72px)); }
+.toast .tbtn { font-weight: 700; color: #4fdc8b; padding: 4px 6px; border-radius: 4px; }
+.toast .tbtn:hover { background: rgba(255, 255, 255, .12); }
+.toast .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--brand); width: 100%; transform-origin: left; }
+
+/* ======================= phone */
+@media (max-width: 899px) {
+  body { font-size: 15.5px; }
+  input, textarea { font-size: 16px !important; } /* no iOS zoom on focus */
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .main { display: none; }
+  body.open .side { display: none; }
+  body.open .main { display: flex; }
+  .chat-head .back { display: inline-grid; margin-left: -8px; }
+  .chat-head { padding-left: 10px; }
+  .mrow .mcol { max-width: 78%; }
+  .stats { padding: 16px; }
+  .composer { max-height: 64vh; padding-left: 12px; padding-right: 12px; }
+  .actions { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
+  .actions .btn.primary { flex: 1; min-width: 0; }
+  .ctool .tb .full { display: none; }
+  .toast { bottom: auto; top: max(12px, calc(env(safe-area-inset-top) + 8px)); }
+  body.undoing #toast { bottom: auto; top: max(70px, calc(env(safe-area-inset-top) + 66px)); }
+  .cards { grid-template-columns: 1fr 1fr; }
+  .card .v { font-size: 22px; }
+  .menu { width: min(300px, calc(100vw - 16px)); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="รายการแชท">
+    <div class="side-head">
+      <div class="brandrow">
+        <img src="/icons/icon-192.png" alt="">
+        <div class="grow"><h1>GEE Solar</h1><div class="sub" id="subline">กำลังโหลด…</div></div>
+        <button class="icon-btn" id="install" hidden aria-label="ติดตั้งแอป" title="ติดตั้งแอป"></button>
+        <button class="icon-btn" id="bell" aria-label="แจ้งเตือน"></button>
+        <button class="icon-btn" id="menuBtn" aria-label="เมนู" title="เมนู"></button>
+      </div>
+      <div class="search" id="searchBox"><input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์ หรือข้อความ" autocomplete="off" enterkeyhint="search" aria-label="ค้นหา"><button class="icon-btn clear" id="qclear" hidden aria-label="ล้างคำค้น"></button></div>
+      <div class="tabs" role="tablist" aria-label="ตัวกรอง">
+        <button class="tab" data-f="open" role="tab">รออนุมัติ <span class="n num" id="nOpen"></span></button>
+        <button class="tab red" data-f="human" role="tab">ต้องให้คนดู <span class="n num" id="nHuman"></span></button>
+        <button class="tab gray" data-f="follow" role="tab">ติดตาม <span class="n num" id="nFollow"></span></button>
+        <button class="tab" data-f="all" role="tab">ทั้งหมด</button>
+      </div>
+    </div>
+    <div class="subfilters">
+      <button class="cf" data-ch="">ทุกช่องทาง</button>
+      <button class="cf chtag" data-ch="messenger">Messenger</button>
+      <button class="cf chtag line" data-ch="line">LINE</button>
+      <span class="grow"></span>
+      <button class="sortb" id="sortBtn"></button>
+    </div>
+    <div class="banner" id="banner" hidden><span></span><button class="btn sm" id="bannerAct" hidden></button><button class="icon-btn" id="bannerClose" aria-label="ปิด" style="width:28px;height:28px"></button></div>
+    <div class="listinfo" id="listInfo"></div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main class="main" id="main"></main>
+  <aside class="info" id="info" aria-label="ข้อมูลลูกค้า"></aside>
+</div>
+<div class="menu" id="menu" hidden></div>
+<div id="layer"></div>
+<div class="toast" id="toast" hidden></div>
+<div class="toast undo" id="undo" hidden></div>
+
+<script>
+// ===================================================================== helpers
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get: (k, d = "") => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+};
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  bellOff: '<path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.9 17.9 0 0 1 18 8"/><path d="M6.26 6.26A5.9 5.9 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  more: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+  back: '<polyline points="15 18 9 12 15 6"/>',
+  send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  redo: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  tpl: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  chart: '<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  sort: '<path d="M3 6h13M3 12h9M3 18h5"/><path d="M18 9V21M15 18l3 3 3-3"/>',
+  key: '<rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/><line x1="7" y1="14" x2="17" y2="14"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>',
+  next: '<polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  chev: '<polyline points="6 9 12 15 18 9"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  pin: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+};
+const icon = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const COLORS = ["#0b7a55", "#1b5bc7", "#7c4ddb", "#c2410c", "#0e7490", "#be185d", "#4d7c0f", "#a16207"];
+const initials = (name) => ([...String(name || "?").trim().replace(/^คุณ\s*/, "")][0] || "?").toUpperCase();
+const colorOf = (s) => COLORS[[...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % COLORS.length];
+const displayName = (c) => c.name || "ลูกค้า " + c.psid.replace(/^line:/, "").slice(-4);
+const chName = (c) => (c.channel === "line" ? "LINE" : "Messenger");
+const avatar = (c, cls = "") => `<span class="avatar ${cls}" style="background:${colorOf(c.psid)}">${esc(initials(c.name))}${c.profile_pic ? `<img src="${esc(c.profile_pic)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="chdot ${c.channel === "line" ? "line" : ""}"></span></span>`;
+
+const pad = (n) => String(n).padStart(2, "0");
+const hhmm = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function rel(ms) {
+  if (!ms) return "";
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return "เมื่อกี้";
+  if (s < 3600) return Math.floor(s / 60) + " นาทีที่แล้ว";
+  if (new Date(ms).toDateString() === new Date().toDateString()) return hhmm(ms);
+  if (s < 2 * 86400) return "เมื่อวาน";
+  return new Date(ms).toLocaleDateString("th-TH", { day: "numeric", month: "short" });
+}
+const minsSince = (ms) => (Date.now() - ms) / 60000;
+function waitText(ms) {
+  const m = Math.max(0, Math.floor(minsSince(ms)));
+  if (m < 1) return "เพิ่งทัก";
+  if (m < 60) return `รอ ${m} นาที`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `รอ ${h} ชม.${m % 60 ? " " + (m % 60) + " น." : ""}`;
+  return `รอ ${Math.floor(h / 24)} วัน`;
+}
+const waitClass = (ms) => (minsSince(ms) >= 120 ? "red" : minsSince(ms) >= 30 ? "amber" : "brand");
+function dayLabel(ms) {
+  const d = new Date(ms), t = new Date();
+  if (d.toDateString() === t.toDateString()) return "วันนี้";
+  const y = new Date(t); y.setDate(t.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return "เมื่อวาน";
+  return d.toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short", year: d.getFullYear() !== t.getFullYear() ? "numeric" : undefined });
+}
+// Messenger: answer within 24 h of the customer's last message
+function windowLeftH(c) {
+  if (c.channel !== "messenger" || !c.last_customer_at) return null;
+  return 24 - (Date.now() - c.last_customer_at) / 3600000;
+}
+const hasPrices = (t) => /\d{1,3}(,\d{3})+|\d{4,}\s*บาท|฿/.test(t || "");
+const hasApology = (t) => /ขออภัย|ขอโทษ|sorry|apolog/i.test(String(t || "").slice(0, 200));
+const APOLOGY = {
+  late: "ขออภัยที่ตอบกลับล่าช้าค่ะ เนื่องจากมีผู้ติดต่อเข้ามาเป็นจำนวนมาก แต่เรายินดีให้บริการอย่างทั่วถึงค่ะ",
+  weekend: "ขออภัยที่ตอบกลับล่าช้าค่ะ เนื่องจากวันเสาร์-อาทิตย์ แผนกเอกสารหยุดทำการ ตอนนี้แอดมินมาตอบให้แล้วนะคะ",
+};
+const isWeekendTH = () => { const d = new Date(Date.now() + 7 * 3600000); return [0, 6].includes(d.getUTCDay()); };
+
+let toastTimer = null;
+function toast(text, kind = "") {
+  const el = $("#toast");
+  clearTimeout(toastTimer);
+  el.className = "toast " + kind;
+  el.innerHTML = `<span>${esc(text)}</span>`;
+  el.hidden = false;
+  toastTimer = setTimeout(() => (el.hidden = true), kind === "err" ? 6000 : 2800);
+}
+
+async function call(path, body) {
+  const r = await fetch("/api" + path, body ? { method: "POST", headers: { "Content-Type": "application/json", "X-GEE-CSRF": "1" }, body: JSON.stringify(body) } : {});
+  if (r.status === 401) { location.replace("/login?next=" + encodeURIComponent("/admin" + (S.selected ? "?c=" + encodeURIComponent(S.selected) : ""))); throw new Error("กรุณาเข้าสู่ระบบ"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "HTTP " + r.status);
+  return data;
+}
+
+// ===================================================================== state
+const S = {
+  filter: store.get("filter", "open"), channel: store.get("chf", ""), sort: store.get("sort", "waiting"), q: "",
+  convs: null, selected: null, detail: null, view: "chat", me: { name: "" }, counts: {},
+  sending: null, kb: -1, regen: {},
+  undo: store.get("undo", "1") === "1", autoNext: store.get("autoNext", "1") === "1", theme: store.get("theme", "auto"),
+  dirty: (() => { try { return JSON.parse(store.get("dirty", "{}")) || {}; } catch { return {}; } })(),
+  online: true, lastOk: 0, aiOpen: store.get("aiOpen", "0") === "1",
+};
+const saveDirty = () => store.set("dirty", JSON.stringify(S.dirty));
+const LIMIT = { messenger: 2000, line: 5000 };
+const QUICK = ["สั้นลง", "ทางการขึ้น (เรียน คุณ…)", "ให้ราคาทั้ง 1 และ 3 เฟส", "เพิ่มแบบมีแบตเตอรี่", "ติดใช้เอง ตัดแบบโครงการ 50,000", "ขอรูป 3 รูป", "ชวนนัดสำรวจหน้างาน", "ตอบเป็นภาษาอังกฤษ"];
+
+function applyTheme() {
+  if (S.theme === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", S.theme);
+}
+applyTheme();
+
+// ===================================================================== chrome
+$("#searchBox").insertAdjacentHTML("afterbegin", icon("search", "sm"));
+$("#qclear").innerHTML = icon("x", "sm");
+$("#menuBtn").innerHTML = icon("more");
+$("#install").innerHTML = icon("download");
+$("#bannerClose").innerHTML = icon("x", "sm");
+function paintFilters() {
+  $$(".tabs [data-f]").forEach((b) => b.classList.toggle("on", b.dataset.f === S.filter));
+  $$(".subfilters [data-ch]").forEach((b) => b.classList.toggle("on", b.dataset.ch === S.channel));
+  const sortable = S.filter === "open" || S.filter === "human";
+  $("#sortBtn").hidden = !sortable;
+  $("#sortBtn").innerHTML = icon("sort", "sm") + (S.sort === "waiting" ? "รอนานสุด" : "ล่าสุด");
+  $("#sortBtn").title = S.sort === "waiting" ? "เรียงลูกค้าที่รอนานสุดขึ้นก่อน (แตะเพื่อเรียงตามล่าสุด)" : "เรียงตามข้อความล่าสุด (แตะเพื่อเรียงตามที่รอนานสุด)";
+}
+paintFilters();
+
+// ===================================================================== list
+const isPending = (c) => c.draft?.status === "pending";
+const noReplyNeeded = (c) => isPending(c) && !c.draft.text && !c.draft.needs_human;
+const isOpen = (c) => ["pending", "generating", "error"].includes(c.draft?.status) || (c.last_role === "customer" && c.waiting_since && !["sent", "dismissed"].includes(c.draft?.status));
+function lastLine(c) {
+  const att = (c.last_attachments || []).map((a) => (a.sticker ? "สติกเกอร์" : a.type === "image" ? "📷 รูปภาพ" : a.type === "location" ? "📍 โลเคชัน" : "📎 ไฟล์")).join(" ");
+  return (c.last_role === "admin" ? "คุณ: " : "") + ([c.last_text, att].filter(Boolean).join(" ") || "—");
+}
+function quickOK(c) {
+  const d = c.draft;
+  return isPending(c) && d.text && c.window.ok && !d.needs_human && !hasPrices(d.text) && !S.dirty["d" + d.id]
+    && !(c.waiting_since && minsSince(c.waiting_since) > 120 && !hasApology(d.text));
+}
+function itemChips(c) {
+  const d = c.draft, out = [];
+  if (d?.status === "error" && !S.regen[c.psid]) out.push(`<span class="chip red">ร่างไม่สำเร็จ</span>`);
+  if (d?.needs_human && ["pending", "error"].includes(d.status)) out.push(`<span class="chip red">${icon("alert", "sm")}ต้องให้คนดู</span>`);
+  if (noReplyNeeded(c)) out.push(`<span class="chip">AI: ไม่ต้องตอบ</span>`);
+  else if (d?.stage && isPending(c)) out.push(`<span class="chip">${esc(d.stage)}</span>`);
+  if (!isPending(c) && d?.status === "sent" && S.filter !== "open") out.push(`<span class="chip brand">${icon("check", "sm")}ตอบแล้ว</span>`);
+  if (S.dirty["d" + d?.id]) out.push(`<span class="chip amber">${icon("note", "sm")}แก้ค้างไว้</span>`);
+  const left = windowLeftH(c);
+  if (isOpen(c) && left !== null && left > 0 && left < 6) out.push(`<span class="chip amber">${icon("timer", "sm")}ตอบได้อีก ${left < 1 ? Math.max(1, Math.round(left * 60)) + " นาที" : Math.floor(left) + " ชม."}</span>`);
+  if (c.phone) out.push(`<span class="chip blue">${icon("phone", "sm")}ให้เบอร์</span>`);
+  const viewers = (c.viewers || []).filter((v) => v !== S.me.name);
+  if (viewers.length) out.push(`<span class="chip blue">${icon("eye", "sm")}${esc(viewers.join(", "))} ดูอยู่</span>`);
+  return out.join("");
+}
+
+let lastTouch = 0, listDirty = false, listRenderedAt = 0, listSig = "";
+function renderList(force) {
+  if (!force && Date.now() - lastTouch < 1200) { listDirty = true; return; } // don't move cards under a finger
+  listDirty = false;
+  const sig = JSON.stringify([S.convs, S.selected, S.kb, S.sending?.psid, Object.keys(S.regen), Object.keys(S.dirty), S.filter, S.q, S.me.name, Math.floor(Date.now() / 60000)]);
+  if (sig === listSig) return;
+  listSig = sig;
+  const el = $("#list");
+  if (S.convs === null) {
+    el.innerHTML = Array.from({ length: 6 }, () => `<div class="skel-item"><div class="a sk"></div><div class="l"><div class="sk" style="width:55%"></div><div class="sk" style="width:85%"></div></div></div>`).join("");
+    return;
+  }
+  const n = S.convs.length;
+  $("#listInfo").textContent = S.q ? `ผลค้นหาจากทุกแชท ${n} รายการ` : S.filter === "open" ? (n ? `รอตอบ ${n} แชท` : "") : S.filter === "human" ? (n ? `${n} แชทรอคนตัดสินใจ` : "") : S.filter === "follow" ? (n ? `${n} แชทเงียบไปเกิน 1 วันหลังเราตอบ` : "") : "";
+  if (!n) {
+    const e = S.q ? ["🔍", "ไม่พบแชทที่ตรงกับคำค้น", "ลองค้นด้วยชื่อ เบอร์ หรือคำในข้อความ"]
+      : S.filter === "open" ? ["🎉", "ตอบครบทุกแชทแล้ว", "แชทใหม่จะเข้ามาที่นี่ และเด้งแจ้งเตือนเข้ามือถือ"]
+      : S.filter === "human" ? ["👌", "ไม่มีเคสที่ต้องให้คนดู", ""]
+      : S.filter === "follow" ? ["📭", "ไม่มีลูกค้าที่ต้องติดตาม", "ลูกค้าที่เงียบไปเกิน 1 วันหลังได้ราคาหรือขอรูป จะขึ้นที่นี่"]
+      : ["💬", "ยังไม่มีแชท", "เมื่อลูกค้าทักเพจหรือ LINE จะขึ้นที่นี่"];
+    el.innerHTML = `<div class="empty"><div class="big">${e[0]}</div><b>${e[1]}</b>${esc(e[2])}</div>`;
+    return;
+  }
+  el.innerHTML = S.convs.map((c, i) => {
+    const d = c.draft, pending = isPending(c);
+    const sending = S.sending && S.sending.psid === c.psid;
+    const open = isOpen(c);
+    const flagged = d?.needs_human && ["pending", "error"].includes(d.status);
+    const time = open && c.waiting_since ? `<span class="time ${waitClass(c.waiting_since)}" title="ลูกค้ารอคำตอบ">${waitText(c.waiting_since)}</span>` : `<span class="time">${rel(c.last_message_at)}</span>`;
+    const badge = sending ? "" : flagged ? `<span class="badge red" title="ต้องให้คนดู">!</span>` : open ? `<span class="badge dot" title="รอตอบ"></span>` : "";
+    let dline = "";
+    if (sending) dline = `<div class="dline">${icon("send", "sm")}<span>กำลังส่ง…</span></div>`;
+    else if (d?.status === "generating" || S.regen[c.psid] || (open && !d)) dline = `<div class="dline" style="color:var(--blue)">${icon("spark", "sm")}<span>AI กำลังร่าง…</span></div>`;
+    else if (pending && d.text) dline = `<div class="dline">${icon("spark", "sm")}<span>${esc(d.text.replace(/\s+/g, " ").slice(0, 140))}</span></div>`;
+    const chips = itemChips(c);
+    const close = noReplyNeeded(c) && !sending ? `<button class="mini" data-close="${d.id}">ปิดเคส</button>` : "";
+    return `<div class="item ${c.psid === S.selected ? "sel" : ""} ${i === S.kb ? "kb" : ""}" data-psid="${esc(c.psid)}" role="button" tabindex="0" aria-label="${esc(displayName(c))}">
+      ${avatar(c)}
+      <div class="who">
+        <div class="top"><span class="name">${esc(displayName(c))}</span>${time}</div>
+        <div class="row2"><span class="last">${esc(lastLine(c))}</span>${badge}</div>
+        ${dline}
+        ${chips || close ? `<div class="meta">${chips}${close}</div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+  listRenderedAt = Date.now();
+}
+const listEl = $("#list");
+["pointerdown", "touchstart", "wheel", "scroll"].forEach((ev) => listEl.addEventListener(ev, () => (lastTouch = Date.now()), { passive: true }));
+setInterval(() => { if (listDirty && Date.now() - lastTouch >= 1200) renderList(true); }, 500);
+
+// ===================================================================== chat view
+let threadSig = "", headSig = "", composerKey = "", infoSig = "";
+function renderMain() {
+  const main = $("#main");
+  if (S.view === "stats") return;
+  if (!S.selected) {
+    threadSig = headSig = composerKey = infoSig = "";
+    $("#info").innerHTML = `<div class="info-empty">เลือกแชทเพื่อดูข้อมูลลูกค้า<br>และโน้ตของทีม</div>`;
+    main.innerHTML = `<div class="placeholder"><div><img src="/icons/icon-192.png" alt=""><div><b style="color:var(--text-2);font-size:16px">เลือกแชททางซ้าย</b><br>เพื่อดูประวัติ และร่างคำตอบจาก AI</div>
+      <div class="kbd"><kbd>J</kbd> <kbd>K</kbd> เลื่อนแชท · <kbd>Enter</kbd> เปิด · <kbd>/</kbd> ค้นหา<br><kbd>Ctrl</kbd>+<kbd>Enter</kbd> ส่ง · <kbd>Esc</kbd> ปิด</div></div></div>`;
+    return;
+  }
+  if (!S.detail) {
+    main.innerHTML = `<div class="chat-head"><button class="icon-btn back" id="back" aria-label="กลับ">${icon("back")}</button><div class="avatar sk"></div><div class="who"><div class="sk" style="width:40%;height:14px"></div></div></div>
+      <div class="thread"><div class="sk" style="width:50%;height:36px;border-radius:18px"></div><div class="sk" style="width:35%;height:36px;border-radius:18px;margin-top:8px"></div></div>`;
+    $("#back").onclick = closeChat;
+    threadSig = headSig = composerKey = "";
+    return;
+  }
+  if (!$("#thread")) {
+    main.innerHTML = `<div class="chat-head" id="chatHead"></div><div class="subbar" id="subbar"></div><div class="thread" id="thread"></div><div class="composer" id="composer"></div>`;
+    threadSig = headSig = composerKey = "";
+  }
+  renderHead();
+  renderThread();
+  renderComposer();
+}
+
+function renderHead() {
+  const c = S.detail;
+  const viewers = (c.viewers || []).filter((v) => v !== S.me.name);
+  const left = windowLeftH(c);
+  const sig = JSON.stringify([c.psid, c.name, c.summary, c.profile_pic, c.phone, viewers, c.window, Math.floor((left ?? 99) * 4)]);
+  if (sig !== headSig) {
+    headSig = sig;
+    $("#chatHead").innerHTML = `<button class="icon-btn back" id="back" aria-label="กลับ">${icon("back")}</button>${avatar(c, "sm")}
+      <div class="who"><div class="name"><span>${esc(displayName(c))}</span><span class="chtag ${c.channel === "line" ? "line" : ""}">${chName(c)}</span></div>
+        <div class="summary">${esc(c.summary || "ยังไม่มีสรุปข้อมูลลูกค้า")}</div></div>
+      <div class="tools"><button class="icon-btn" id="noteBtn" title="โน้ตทีม (ลูกค้าไม่เห็น)" aria-label="โน้ตทีม">${icon("note")}</button>
+        <button class="icon-btn infobtn" id="infoBtn" title="ข้อมูลลูกค้า" aria-label="ข้อมูลลูกค้า">${icon("user")}</button></div>`;
+    const chips = [];
+    if (c.phone) chips.push(`<button class="chip blue" data-copy="${esc(c.phone)}" title="แตะเพื่อคัดลอก">${icon("phone", "sm")}${esc(c.phone)}</button>`);
+    if (left !== null && left > 0 && left < 6 && isOpen(c)) chips.push(`<span class="chip amber">${icon("timer", "sm")}Messenger ตอบได้อีก ${fmtLeft(left)}</span>`);
+    if (viewers.length) chips.push(`<span class="chip blue">${icon("eye", "sm")}${esc(viewers.join(", "))} กำลังดูแชทนี้ — ระวังตอบซ้ำ</span>`);
+    $("#subbar").innerHTML = chips.join("");
+    $("#back").onclick = closeChat;
+    $("#noteBtn").onclick = () => openNotes();
+    $("#infoBtn").onclick = () => sheet({ title: "ข้อมูลลูกค้า", body: infoHTML(c), flush: true });
+  }
+  renderInfo();
+}
+
+const fmtLeft = (h) => (h < 1 ? Math.max(1, Math.round(h * 60)) + " นาที" : Math.floor(h) + " ชม.");
+function statusText(c) {
+  const d = c.draft;
+  if (S.regen[c.psid] || d?.status === "generating") return `<span class="chip blue">${icon("spark", "sm")}AI กำลังร่าง</span>`;
+  if (d?.needs_human && ["pending", "error"].includes(d.status)) return `<span class="chip red">${icon("alert", "sm")}ต้องให้คนดู</span>`;
+  if (d?.status === "pending") return `<span class="chip brand">รออนุมัติ</span>${d.stage ? ` <span class="chip">${esc(d.stage)}</span>` : ""}`;
+  if (d?.status === "sent") return `<span class="chip">${icon("check", "sm")}ตอบแล้ว</span>`;
+  if (d?.status === "dismissed") return `<span class="chip">ปิดเคส</span>`;
+  return isOpen(c) ? `<span class="chip brand">รอตอบ</span>` : "–";
+}
+function infoHTML(c) {
+  const facts = String(c.summary || "").split(/\s*·\s*/).filter(Boolean);
+  const left = windowLeftH(c);
+  return `<div class="info-top">${avatar(c, "lg")}<div class="nm">${esc(displayName(c))}</div><div class="sub"><span class="chtag ${c.channel === "line" ? "line" : ""}">${chName(c)}</span></div></div>
+    <div class="isec"><h4>ข้อมูลที่ AI จับได้</h4>${facts.length ? `<ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : `<div style="color:var(--text-3);font-size:12.5px">ยังไม่มี — จะขึ้นเมื่อลูกค้าบอกค่าไฟ เฟส จังหวัด ฯลฯ</div>`}</div>
+    <div class="isec"><h4>รายละเอียด</h4><dl class="kv">
+      <dt>สถานะ</dt><dd>${statusText(c)}</dd>
+      <dt>เบอร์โทร</dt><dd>${c.phone ? `<button class="chip blue" data-copy="${esc(c.phone)}">${icon("phone", "sm")}${esc(c.phone)}</button>` : "–"}</dd>
+      ${c.waiting_since && isOpen(c) ? `<dt>รอคำตอบ</dt><dd>${waitText(c.waiting_since).replace("รอ ", "")}</dd>` : ""}
+      ${left !== null ? `<dt>Messenger</dt><dd>${left > 0 ? "ตอบได้อีก " + fmtLeft(left) : "เกิน 24 ชม. แล้ว"}</dd>` : ""}
+      <dt>ล่าสุด</dt><dd>${c.last_message_at ? dayLabel(c.last_message_at) + " " + hhmm(c.last_message_at) : "–"}</dd>
+    </dl></div>
+    <div class="isec"><h4>โน้ตทีม <small>ลูกค้าไม่เห็น · AI อ่านทุกครั้งที่ร่าง</small></h4>
+      ${(c.notes || []).map((n) => `<div class="inote"><div class="by"><span>${esc(n.admin || "")} · ${dayLabel(n.created_at)} ${hhmm(n.created_at)}</span><button data-delnote="${n.id}">ลบ</button></div>${esc(n.text)}</div>`).join("")}
+      <textarea class="noteinput" placeholder="เช่น อ๋องอนุมัติส่วนลด 10,000 · ลูกค้าสะดวกวันเสาร์"></textarea>
+      <div class="row-end"><button class="btn sm primary" data-addnote>บันทึกโน้ต</button></div>
+    </div>`;
+}
+function renderInfo() {
+  const c = S.detail, el = $("#info");
+  if (getComputedStyle(el).display === "none") return;
+  const sig = JSON.stringify([c.psid, c.name, c.summary, c.phone, c.notes, c.draft?.status, c.draft?.stage, c.draft?.needs_human, c.waiting_since && Math.floor(minsSince(c.waiting_since)), c.last_message_at, !!S.regen[c.psid]]);
+  if (sig === infoSig) return;
+  infoSig = sig;
+  const ta = $(".noteinput", el), typed = ta?.value || "", focused = document.activeElement === ta;
+  el.innerHTML = infoHTML(c);
+  const nta = $(".noteinput", el);
+  if (typed) nta.value = typed;
+  if (focused) nta.focus();
+}
+
+// copy phone / add or delete team notes — from the header, the info panel or the info sheet
+document.addEventListener("click", async (e) => {
+  const copy = e.target.closest("[data-copy]");
+  if (copy) return navigator.clipboard?.writeText(copy.dataset.copy).then(() => toast("คัดลอกเบอร์แล้ว"), () => toast(copy.dataset.copy));
+  const add = e.target.closest("[data-addnote]");
+  if (add && S.detail) {
+    const ta = add.closest(".isec").querySelector(".noteinput");
+    const text = ta.value.trim();
+    if (!text) return toast("พิมพ์โน้ตก่อน");
+    try { await call(`/conversations/${encodeURIComponent(S.detail.psid)}/notes`, { text }); ta.value = ""; toast("บันทึกโน้ตแล้ว"); $("#layer").innerHTML = ""; threadSig = infoSig = ""; refresh(true); } catch (x) { toast(x.message, "err"); }
+  }
+});
+
+function renderThread() {
+  const c = S.detail, el = $("#thread");
+  const items = [...c.messages.map((m) => ({ ...m, kind: "msg" })), ...(c.notes || []).map((n) => ({ ...n, kind: "note" }))].sort((a, b) => a.created_at - b.created_at);
+  const sig = JSON.stringify(items.map((m) => [m.kind, m.id, m.text?.length, m.attachments?.length]));
+  if (sig === threadSig) return;
+  const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80 || !threadSig;
+  threadSig = sig;
+  let lastDay = "";
+  const sameGroup = (a, b) => a && b && a.kind === "msg" && b.kind === "msg" && a.role === b.role && Math.abs(b.created_at - a.created_at) <= 5 * 60000 && dayLabel(a.created_at) === dayLabel(b.created_at);
+  el.innerHTML = items.map((m, i) => {
+    const day = dayLabel(m.created_at);
+    const sep = day !== lastDay ? `<div class="day">${day}</div>` : "";
+    lastDay = day;
+    if (m.kind === "note") return `${sep}<div class="tnote"><button class="x" data-delnote="${m.id}" title="ลบโน้ต">ลบ</button><b>📝 โน้ตทีม · ${esc(m.admin || "")}</b> <span style="opacity:.7">${hhmm(m.created_at)} · ลูกค้าไม่เห็น</span><br>${esc(m.text)}</div>`;
+    const media = m.attachments.map((a) => {
+      if (a.type === "image" && a.url) return `<img src="${esc(a.url)}" class="${a.sticker ? "sticker" : ""}" alt="${a.sticker ? "สติกเกอร์" : "รูปจากลูกค้า"}" loading="lazy" ${a.sticker ? "" : `data-zoom="${esc(a.url)}"`}>`;
+      if (a.type === "location") return `<div class="att">📍 ${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title || "เปิดแผนที่")}</a>` : esc(a.title || "โลเคชัน")}</div>`;
+      return `<div class="att">📎 ${esc(a.title || a.type)}</div>`;
+    }).join("");
+    const onlyMedia = !m.text && media && m.attachments.every((a) => a.type === "image");
+    const first = !sameGroup(items[i - 1], m), last = !sameGroup(m, items[i + 1]);
+    const bubble = `<div class="mcol"><div class="bubble ${onlyMedia ? "media" : ""}">${esc(m.text)}${media}</div></div>`;
+    if (m.role === "customer")
+      return `${sep}<div class="mrow in ${first ? "first" : ""}"><span class="mav">${first ? avatar(c, "sm") : ""}</span>${bubble}${last ? `<span class="mtime">${hhmm(m.created_at)}</span>` : ""}</div>`;
+    const who = (m.source === "page_inbox" ? "Page Inbox" : m.source === "manual" ? "พิมพ์เอง" : m.source === "bot_approved" ? "ร่าง AI" : "แอดมิน") + (m.sent_by ? " · " + m.sent_by : "");
+    return `${sep}<div class="mrow out ${first ? "first" : ""}">${last ? `<span class="mtime">${esc(who)}<br>${hhmm(m.created_at)}</span>` : ""}${bubble}</div>`;
+  }).join("");
+  if (atBottom) el.scrollTop = el.scrollHeight;
+}
+
+function remainingQueue() {
+  return (S.filter === "open" || S.filter === "human" ? S.convs || [] : []).filter((x) => x.psid !== S.detail?.psid && isOpen(x)).length;
+}
+
+function renderComposer() {
+  const c = S.detail, d = c.draft;
+  const sending = !!(S.sending && S.sending.psid === c.psid);
+  const generating = d?.status === "generating" || !!S.regen[c.psid] || (!d && c.last_role === "customer" && isOpen(c));
+  const hasDraft = !generating && d && ["pending", "error"].includes(d.status);
+  const busyOther = !!(S.sending && S.sending.psid !== c.psid);
+  const key = JSON.stringify([c.psid, d?.id, d?.status, d?.text, d?.admin_note, d?.error, d?.needs_human, c.window.ok, sending, busyOther, generating, S.regen[c.psid]]);
+  if (key === composerKey) return;
+  composerKey = key;
+  const el = $("#composer");
+  const textKey = hasDraft ? "d" + d.id : "m" + c.psid;
+  const base = hasDraft ? d.text || "" : "";
+  let value = S.dirty[textKey] ?? base;
+  // The editor is rebuilt when the draft changes (AI finished, customer wrote again…). If the admin had typed
+  // something, keep their text and offer the new AI draft instead of replacing it.
+  const live = $("#editor");
+  const typed = live && live.dataset.psid === c.psid && live.value !== live.dataset.base ? live.value : null;
+  let newerAi = null;
+  if (typed !== null && typed !== value) {
+    if (live.dataset.key && live.dataset.key !== textKey) delete S.dirty[live.dataset.key]; // moved to the new key
+    if (hasDraft && d.text && typed.trim() !== d.text.trim()) newerAi = d.text;
+    value = typed;
+    S.dirty[textKey] = typed;
+    saveDirty();
+  }
+  const focused = document.activeElement?.id === "editor";
+  const caret = focused ? live.selectionStart : null;
+
+  const notes = [];
+  if (!c.window.ok) notes.push(`<div class="note red">${icon("alert", "sm")}<span>${esc(c.window.reason)}</span></div>`);
+  else if (c.window.messaging_type === "MESSAGE_TAG") notes.push(`<div class="note">${icon("clock", "sm")}<span>เกิน 24 ชม. — ส่งแบบ Human Agent ได้ภายใน 7 วัน</span></div>`);
+  if (generating) notes.push(`<div class="note blue">${icon("spark", "sm")}<span><b>AI กำลังร่าง${S.regen[c.psid] ? `ตามคำสั่ง “${esc(S.regen[c.psid].label)}”` : ""}…</b> ปกติไม่เกิน 1 นาที — จะพิมพ์ตอบเองเลยก็ได้</span></div>`);
+  if (hasDraft && d.needs_human) notes.push(`<div class="note red">${icon("alert", "sm")}<span><b>ต้องให้คนดู</b> — อ่านโน้ตด้านล่าง แล้วตรวจให้ดีก่อนส่ง</span></div>`);
+  if (hasDraft && d.error) notes.push(`<div class="note red">${icon("alert", "sm")}<span>${esc(d.error)}</span></div>`);
+  if (hasDraft && d.admin_note) notes.push(`<div class="note">${icon("note", "sm")}<span><span class="lbl">ถึงแอดมิน · ลูกค้าไม่เห็น</span>${esc(d.admin_note)}</span></div>`);
+  if (newerAi) notes.push(`<div class="note blue">${icon("spark", "sm")}<span>AI ร่างใหม่เสร็จแล้ว — ช่องพิมพ์ยังเป็นข้อความที่คุณพิมพ์ไว้ <button class="btn sm" id="useAi" style="margin-left:6px">ใช้ร่าง AI แทน</button></span></div>`);
+  if (!hasDraft && !generating && d?.status === "superseded" && d.error) notes.push(`<div class="note blue">${icon("check", "sm")}<span>${esc(d.error)}</span></div>`);
+
+  el.innerHTML = `
+    <div class="ctool">
+      ${generating ? "" : `<button class="tb ${S.aiOpen ? "on" : ""}" id="aiToggle">${icon("spark", "sm")}AI<span class="full"> ปรับร่าง</span></button>`}
+      <button class="tb" id="tplBtn">${icon("tpl", "sm")}<span class="full">ข้อความ</span>สำเร็จรูป</button>
+      <button class="tb" id="noteBtn2">${icon("note", "sm")}โน้ต</button>
+      <span class="grow"></span>
+      ${hasDraft ? `<span class="state" title="${esc(d.stage || "")}">${icon("spark", "sm")}<span>ร่างจาก AI${d.stage ? " · " + esc(d.stage) : ""}</span></span>`
+        : `<span class="state manual"><span>${d?.status === "sent" ? "ส่งร่างล่าสุดแล้ว" : "พิมพ์ตอบเอง"}</span></span>`}
+    </div>
+    ${generating ? "" : `<div class="aitools" id="aiTools" ${S.aiOpen ? "" : "hidden"}>
+      <div class="quick" id="quick">${QUICK.map((q) => `<button class="q" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <div class="instr"><input id="instr" placeholder="สั่ง AI เอง เช่น ลูกค้าบ้าน 3 เฟส ค่าไฟ 8,000" enterkeyhint="send" aria-label="คำสั่งให้ AI"><button class="btn" id="regen">${icon("redo", "sm")}${hasDraft ? "ร่างใหม่" : "ให้ AI ร่าง"}</button></div>
+    </div>`}
+    ${notes.join("")}
+    <textarea class="editor" id="editor" placeholder="${hasDraft && !d.text ? "AI เห็นว่าไม่ต้องตอบ — ปิดเคส หรือพิมพ์ตอบเองได้" : "พิมพ์ข้อความ"}" ${sending ? "disabled" : ""} aria-label="ข้อความถึงลูกค้า">${esc(value)}</textarea>
+    <div class="actions">
+      <span class="count" id="count"></span>
+      ${hasDraft ? `<button class="btn quiet-danger" id="dismiss">${d.text ? "ไม่ตอบ" : "ปิดเคส"}</button>` : ""}
+      <button class="btn primary lg" id="sendBtn" ${!c.window.ok || sending || busyOther ? "disabled" : ""}>${sending ? "กำลังส่ง…" : busyOther ? "รอรายการก่อนหน้า…" : "ส่ง"}</button>
+    </div>
+    `;
+  el.onscroll = () => el.classList.toggle("scrolled", el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+  requestAnimationFrame(() => el.onscroll());
+  $$(".note", el).forEach((n) => { if (n.textContent.length > 140) { n.classList.add("clamp"); n.onclick = () => n.classList.toggle("clamp"); } });
+
+  const ta = $("#editor");
+  ta.dataset.psid = c.psid;
+  ta.dataset.key = textKey;
+  ta.dataset.base = base;
+  ta.addEventListener("focus", () => (ta.dataset.touched = "1"));
+  if ($("#useAi")) $("#useAi").onclick = () => { ta.value = d.text; delete S.dirty[textKey]; saveDirty(); composerKey = ""; ta.dataset.base = ta.value; renderComposer(); };
+  const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, innerHeight * (innerWidth < 900 ? 0.3 : 0.4)) + "px"; };
+  const count = () => {
+    const n = ta.value.length, lim = LIMIT[c.channel] || 2000, parts = n ? Math.ceil(n / lim) : 0;
+    const ql = remainingQueue();
+    $("#count").textContent = n > lim * 0.6 ? `${n.toLocaleString()} ตัวอักษร${parts > 1 ? ` · ส่งเป็น ${parts} ข้อความ` : ""}` : ql && S.autoNext ? `เหลืออีก ${ql} แชท` : "";
+  };
+  ta.addEventListener("input", () => {
+    if (ta.value === (hasDraft ? d.text || "" : "")) delete S.dirty[textKey]; else S.dirty[textKey] = ta.value;
+    saveDirty(); grow(); count();
+  });
+  ta.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("#sendBtn").click(); } });
+  requestAnimationFrame(() => { grow(); count(); if (focused) { ta.focus(); if (caret != null) ta.setSelectionRange(caret, caret); } });
+
+  $("#sendBtn").onclick = () => sendFromChat(c, d, hasDraft, textKey, ta.value.trim());
+  if (hasDraft) $("#dismiss").onclick = () => queueAction({
+    psid: c.psid, label: d.text ? `ไม่ตอบแชท ${displayName(c)}` : `ปิดเคส ${displayName(c)}`, verb: "ปิด",
+    run: () => call(`/drafts/${d.id}/dismiss`, {}), done: () => { delete S.dirty[textKey]; saveDirty(); }, next: true,
+  });
+  if (!generating) {
+    const regen = (instruction) => {
+      if (S.regen[c.psid]) return;
+      const edited = S.dirty[textKey] && S.dirty[textKey] !== base;
+      if (edited && !confirm("ข้อความที่คุณแก้ไว้จะถูกแทนด้วยร่างใหม่จาก AI (AI จะปรับจากข้อความที่แก้ไว้) — ทำต่อไหม?")) return;
+      const onScreen = ta.value;
+      ta.dataset.base = ta.value; // replacing this text is intended
+      S.regen[c.psid] = { label: instruction || "ร่างใหม่", after: d?.id || 0 };
+      composerKey = ""; renderComposer(); renderList(true); renderInfo();
+      call(`/conversations/${encodeURIComponent(c.psid)}/regenerate`, { instruction, base: hasDraft ? onScreen : "" })
+        .then(() => { delete S.dirty[textKey]; saveDirty(); })
+        .catch((e) => { delete S.regen[c.psid]; composerKey = ""; toast(e.message, "err"); refresh(true); });
+    };
+    $("#regen").onclick = () => regen($("#instr").value.trim());
+    $("#instr").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); regen($("#instr").value.trim()); } });
+    $("#quick").onclick = (e) => { const q = e.target.closest("[data-q]")?.dataset.q; if (q) regen(q); };
+    $("#aiToggle").onclick = () => { S.aiOpen = !S.aiOpen; store.set("aiOpen", S.aiOpen ? "1" : "0"); $("#aiTools").hidden = !S.aiOpen; $("#aiToggle").classList.toggle("on", S.aiOpen); el.onscroll(); };
+  }
+  $("#tplBtn").onclick = () => openTemplates();
+  $("#noteBtn2").onclick = () => openNotes();
+}
+
+function sendFromChat(c, d, hasDraft, textKey, text) {
+  if (!text) return toast("ข้อความว่าง");
+  const go = (finalText) => queueAction({
+    psid: c.psid, label: `ส่งให้ ${displayName(c)}`, verb: "ส่ง", next: true,
+    run: () => (hasDraft ? call(`/drafts/${d.id}/approve`, { text: finalText }) : call(`/conversations/${encodeURIComponent(c.psid)}/send`, { text: finalText })),
+    done: () => { delete S.dirty[textKey]; saveDirty(); },
+  });
+  // Playbook: a customer who waited more than 2 hours gets an apology first.
+  if (c.waiting_since && minsSince(c.waiting_since) > 120 && !hasApology(text)) {
+    const ap = isWeekendTH() ? APOLOGY.weekend : APOLOGY.late;
+    return sheet({
+      title: `ลูกค้ารอมา ${waitText(c.waiting_since).replace("รอ ", "")}`,
+      body: `<p style="margin:0 0 10px;color:var(--text-2)">คลังความรู้ให้ขึ้นต้นด้วยคำขออภัยเมื่อลูกค้ารอเกิน 2 ชั่วโมง</p><div class="tnote" style="width:100%;margin:0">${esc(ap)}</div>`,
+      actions: [
+        { label: "เพิ่มคำขออภัยแล้วส่ง", primary: true, run: () => go(ap + "\n\n" + text) },
+        { label: "ส่งตามเดิม", run: () => go(text) },
+      ],
+    });
+  }
+  go(text);
+}
+
+// ===================================================================== send / close with undo
+function queueAction({ psid, label, verb, run, done, next }) {
+  if (S.sending) return toast("รอให้รายการก่อนหน้าเสร็จก่อน");
+  const wasOpen = S.detail?.psid === psid;
+  const go = async () => {
+    const s = S.sending;
+    if (!s || s.fired) return;
+    s.fired = true;
+    clearTimeout(s.timer);
+    hideUndo();
+    try {
+      await run();
+      done?.();
+      toast(verb === "ส่ง" ? "ส่งแล้ว ✓" : "ปิดแล้ว ✓");
+      if (next && wasOpen && S.autoNext && S.selected === psid && !S.q && (S.filter === "open" || S.filter === "human")) openNext(psid);
+    } catch (e) { toast(`${verb}ไม่สำเร็จ: ${e.message}`, "err"); }
+    finally { S.sending = null; composerKey = ""; await refresh(true); }
+  };
+  S.sending = { psid, timer: null, fired: false, go };
+  composerKey = "";
+  if (S.detail) renderComposer();
+  renderList(true);
+  if (!S.undo) return go();
+  const SECS = 5, el = $("#undo");
+  el.innerHTML = `<span>${esc(label)}…</span><button class="tbtn" id="undoBtn">ยกเลิก</button><button class="tbtn" id="nowBtn">${verb}เลย</button><span class="bar" id="undoBar"></span>`;
+  el.hidden = false;
+  document.body.classList.add("undoing");
+  $("#undoBar").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: SECS * 1000, easing: "linear", fill: "forwards" });
+  S.sending.timer = setTimeout(go, SECS * 1000);
+  $("#nowBtn").onclick = go;
+  $("#undoBtn").onclick = () => {
+    clearTimeout(S.sending?.timer);
+    S.sending = null; composerKey = "";
+    hideUndo(); toast("ยกเลิกแล้ว — ยังไม่ได้" + verb);
+    renderList(true); if (S.detail) renderComposer();
+  };
+}
+function hideUndo() { $("#undo").hidden = true; document.body.classList.remove("undoing"); }
+// iPhone pauses a home-screen app soon after you switch away: send a pending action now rather than lose it.
+const flushPending = () => { if (S.sending && !S.sending.fired && S.sending.go) S.sending.go(); };
+addEventListener("pagehide", flushPending);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushPending(); });
+addEventListener("beforeunload", (e) => { if (S.sending && !S.sending.fired) { e.preventDefault(); e.returnValue = ""; } });
+
+function openNext(currentPsid) {
+  const list = (S.convs || []).filter((x) => x.psid !== currentPsid && isOpen(x) && !(S.sending && S.sending.psid === x.psid));
+  if (!list.length) { toast(S.filter === "human" ? "ไม่มีเคสที่ต้องให้คนดูเหลือแล้ว" : "ตอบครบทุกแชทแล้ว 🎉"); return closeChat(); }
+  openChat(list[0].psid);
+}
+
+// ===================================================================== navigation
+function openChat(psid) {
+  if (!psid) return;
+  S.kb = -1;
+  const same = S.selected === psid;
+  S.selected = psid; S.view = "chat";
+  if (!same) { S.detail = null; $("#main").innerHTML = ""; }
+  document.body.classList.add("open");
+  renderList(true); renderMain();
+  refresh(true);
+  heartbeat();
+}
+function closeChat() {
+  S.selected = null; S.detail = null; S.view = "chat";
+  document.body.classList.remove("open");
+  renderList(true); renderMain();
+}
+listEl.addEventListener("click", (e) => {
+  const item = e.target.closest(".item");
+  if (!item) return;
+  const c = (S.convs || []).find((x) => x.psid === item.dataset.psid);
+  const quick = e.target.closest("[data-quick]"), close = e.target.closest("[data-close]");
+  if ((quick || close) && Date.now() - listRenderedAt < 500) return; // the card just moved: ignore a stray tap
+  if (quick && c?.draft) {
+    const d = c.draft;
+    return queueAction({ psid: c.psid, label: `ส่งให้ ${displayName(c)}`, verb: "ส่ง", run: () => call(`/drafts/${d.id}/approve`, { text: d.text }) });
+  }
+  if (close && c?.draft) return queueAction({ psid: c.psid, label: `ปิดเคส ${displayName(c)}`, verb: "ปิด", run: () => call(`/drafts/${c.draft.id}/dismiss`, {}) });
+  openChat(item.dataset.psid);
+});
+listEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("item")) openChat(e.target.dataset.psid); });
+$$(".tabs [data-f]").forEach((b) => b.addEventListener("click", () => { S.filter = b.dataset.f; store.set("filter", S.filter); S.kb = -1; S.convs = null; paintFilters(); renderList(true); refresh(true); }));
+$$(".subfilters [data-ch]").forEach((b) => b.addEventListener("click", () => { S.channel = b.dataset.ch; store.set("chf", S.channel); paintFilters(); refresh(true); }));
+$("#sortBtn").onclick = () => { S.sort = S.sort === "waiting" ? "recent" : "waiting"; store.set("sort", S.sort); paintFilters(); refresh(true); };
+let qTimer = null;
+$("#q").addEventListener("input", () => { $("#qclear").hidden = !$("#q").value; clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = $("#q").value.trim(); refresh(true); }, 250); });
+$("#qclear").onclick = () => { $("#q").value = ""; $("#qclear").hidden = true; S.q = ""; refresh(true); };
+
+// ===================================================================== data
+let refreshing = false;
+async function refresh(force) {
+  if (refreshing && !force) return;
+  refreshing = true;
+  try {
+    const params = new URLSearchParams({ filter: S.q ? "all" : S.filter });
+    if (!S.q && (S.filter === "open" || S.filter === "human")) params.set("sort", S.sort);
+    if (S.channel) params.set("channel", S.channel);
+    if (S.q) params.set("q", S.q);
+    const want = S.selected && S.view === "chat" ? S.selected : null;
+    const [convs, detail] = await Promise.all([
+      call("/conversations?" + params),
+      want ? call("/conversations/" + encodeURIComponent(want)).catch(() => null) : null,
+    ]);
+    S.convs = convs;
+    if (detail && S.selected === want) {
+      S.detail = detail;
+      const r = S.regen[detail.psid];
+      if (r && detail.draft && detail.draft.id > r.after && detail.draft.status !== "generating") delete S.regen[detail.psid];
+      if (!S.convs.some((c) => c.psid === detail.psid) && !S.q) S.convs.unshift(detail);
+    }
+    for (const p of Object.keys(S.regen)) { const c = S.convs.find((x) => x.psid === p); if (c?.draft && c.draft.id > S.regen[p].after && c.draft.status !== "generating" && p !== S.selected) delete S.regen[p]; }
+    S.online = true; S.lastOk = Date.now();
+    renderList();
+    if (S.view === "chat") renderMain();
+    syncPending();
+  } catch (e) {
+    if (!/เข้าสู่ระบบ/.test(e.message)) { S.online = false; paintSub(); }
+  } finally {
+    refreshing = false;
+  }
+}
+
+function heartbeat() { if (S.selected && S.view === "chat" && !document.hidden) call(`/conversations/${encodeURIComponent(S.selected)}/viewing`, {}).catch(() => {}); }
+setInterval(heartbeat, 10000);
+
+let lastSync = 0, lastMe = null;
+function paintSub() {
+  const el = $("#subline");
+  if (!S.online) { el.className = "sub off"; el.textContent = `ออฟไลน์ · อัปเดตล่าสุด ${S.lastOk ? hhmm(S.lastOk) : "–"}`; return; }
+  el.className = "sub";
+  if (!lastMe) return;
+  el.textContent = `${lastMe.pending ? `รออนุมัติ ${lastMe.pending} แชท` : "ตอบครบแล้ว"} · ${lastMe.name}`;
+}
+async function syncPending(force) {
+  if (!force && Date.now() - lastSync < 10000) return;
+  lastSync = Date.now();
+  try {
+    const r = await call("/me");
+    lastMe = r; S.me.name = r.name; S.counts = r.counts || {};
+    $("#nOpen").textContent = S.counts.open || "";
+    $("#nHuman").textContent = S.counts.human || "";
+    $("#nFollow").textContent = S.counts.follow || "";
+    document.title = (r.pending ? `(${r.pending}) ` : "") + "GEE แชทลูกค้า";
+    paintSub();
+    setBadge(r.pending);
+    const still = new Set(r.pendingChats.map((p) => "chat-" + p));
+    const reg = swReg || (navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()));
+    for (const n of (await reg?.getNotifications?.()) || []) if (n.tag.startsWith("chat-") && !still.has(n.tag)) n.close();
+  } catch {}
+}
+function setBadge(n) { try { if (navigator.setAppBadge) (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch {} }
+
+// ===================================================================== sheets
+function sheet({ title, body, actions = [], foot = "", flush = false }) {
+  $("#layer").innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-label="${esc(title)}">
+    <div class="sheet-head"><h3>${esc(title)}</h3><button class="icon-btn" id="sheetClose" aria-label="ปิด">${icon("x")}</button></div>
+    <div class="sheet-body ${flush ? "flush" : "pad"}">${body}</div>
+    ${actions.length || foot ? `<div class="sheet-foot">${foot}<div class="acts2">${actions.map((a, i) => `<button class="btn ${a.primary ? "primary lg" : "lg"}" data-i="${i}">${esc(a.label)}</button>`).join("")}</div></div>` : ""}
+  </div></div>`;
+  const close = () => ($("#layer").innerHTML = "");
+  $("#sheetClose").onclick = close;
+  $("#scrim").onclick = (e) => { if (e.target.id === "scrim") close(); };
+  $$(".acts2 [data-i]").forEach((b) => (b.onclick = () => { close(); actions[b.dataset.i].run(); }));
+  return close;
+}
+
+async function openTemplates(manage = false) {
+  let list = [];
+  try { list = await call("/templates"); } catch (e) { return toast(e.message, "err"); }
+  const editor = manage ? null : $("#editor"); // only decides whether insert/save is offered; the live editor is looked up on use
+  $("#layer").innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-label="ข้อความสำเร็จรูป">
+    <div class="sheet-head"><h3>ข้อความสำเร็จรูป</h3><button class="icon-btn" id="tplClose" aria-label="ปิด">${icon("x")}</button></div>
+    <div style="padding:10px 12px 0"><div class="search" id="tplSearch"><input id="tplQ" type="search" placeholder="ค้นหาข้อความ" aria-label="ค้นหาข้อความ"></div></div>
+    <div class="sheet-body" id="tplList"></div>
+    ${editor ? `<div class="sheet-foot"><div class="label">บันทึกข้อความที่พิมพ์อยู่ไว้ใช้ครั้งหน้า</div><div class="instr"><input id="tplTitle" placeholder="ตั้งชื่อ เช่น ตอบเรื่องผ่อนชำระ"><button class="btn" id="tplSave">บันทึก</button></div></div>` : ""}
+  </div></div>`;
+  $("#tplSearch").insertAdjacentHTML("afterbegin", icon("search", "sm"));
+  const paint = () => {
+    const q = $("#tplQ").value.trim();
+    const items = list.filter((t) => !q || (t.title + t.text).includes(q));
+    $("#tplList").innerHTML = items.length ? items.map((t) => `<div class="tpl"><button class="body" data-use="${t.id}" ${editor ? "" : "tabindex='-1' style='cursor:default'"}><div class="title">${esc(t.title)}</div><div class="text">${esc(t.text)}</div></button>
+      <button class="icon-btn" data-del="${t.id}" aria-label="ลบ ${esc(t.title)}" title="ลบ">${icon("trash", "sm")}</button></div>`).join("") : `<div class="empty">ไม่พบข้อความ</div>`;
+  };
+  paint();
+  const close = () => ($("#layer").innerHTML = "");
+  $("#tplQ").oninput = paint;
+  $("#tplClose").onclick = close;
+  $("#scrim").onclick = (e) => { if (e.target.id === "scrim") close(); };
+  $("#tplList").onclick = async (e) => {
+    const use = e.target.closest("[data-use]"), del = e.target.closest("[data-del]");
+    if (del) {
+      const t = list.find((x) => x.id == del.dataset.del);
+      if (!confirm(`ลบ “${t.title}” ?`)) return;
+      try { await call(`/templates/${t.id}/delete`, {}); list = list.filter((x) => x !== t); paint(); } catch (x) { toast(x.message, "err"); }
+    } else if (use && editor) {
+      const ed = $("#editor");
+      if (!ed) return close();
+      const t = list.find((x) => x.id == use.dataset.use);
+      const v = ed.value;
+      const at = ed.dataset.touched ? ed.selectionStart : v.length; // not clicked into yet: add at the end
+      const head = v.slice(0, at), tail = v.slice(at);
+      ed.value = !v.trim() ? t.text : head + (head && !head.endsWith("\n\n") ? (head.endsWith("\n") ? "\n" : "\n\n") : "") + t.text + (tail && !tail.startsWith("\n") ? "\n\n" : "") + tail;
+      ed.dispatchEvent(new Event("input"));
+      close(); ed.focus();
+    }
+  };
+  if ($("#tplSave")) $("#tplSave").onclick = async () => {
+    const title = $("#tplTitle").value.trim(), text = ($("#editor")?.value || "").trim();
+    if (!title || !text) return toast("ตั้งชื่อ และพิมพ์ข้อความในช่องก่อน");
+    try { await call("/templates", { title, text }); toast("บันทึกแล้ว"); close(); } catch (x) { toast(x.message, "err"); }
+  };
+}
+
+function openNotes() {
+  const c = S.detail;
+  const list = c.notes || [];
+  const close = sheet({
+    title: "โน้ตทีม · " + displayName(c),
+    body: `<p style="margin:0 0 12px;color:var(--text-2);font-size:14px">ลูกค้าไม่เห็น · AI จะอ่านโน้ตนี้ทุกครั้งที่ร่าง เหมาะกับข้อมูลที่ต้องจำ เช่น <i>อ๋องอนุมัติส่วนลด 10,000</i> หรือ <i>ลูกค้าสะดวกนัดวันเสาร์</i></p>
+      ${list.length ? list.map((n) => `<div class="tnote" style="width:100%"><b>${esc(n.admin || "")}</b> <span style="opacity:.7">${dayLabel(n.created_at)} ${hhmm(n.created_at)}</span><br>${esc(n.text)}</div>`).join("") : ""}
+      <textarea class="editor" id="noteText" placeholder="พิมพ์โน้ต…" style="min-height:90px;margin-top:6px"></textarea>`,
+    actions: [{ label: "บันทึกโน้ต", primary: true, run: async () => {} }],
+  });
+  const btn = $(".acts2 [data-i='0']");
+  btn.onclick = async () => {
+    const text = $("#noteText").value.trim();
+    if (!text) return toast("พิมพ์โน้ตก่อน");
+    try { await call(`/conversations/${encodeURIComponent(c.psid)}/notes`, { text }); close(); toast("บันทึกโน้ตแล้ว"); threadSig = ""; refresh(true); } catch (e) { toast(e.message, "err"); }
+  };
+  setTimeout(() => $("#noteText")?.focus(), 50);
+}
+document.addEventListener("click", async (e) => {
+  const del = e.target.closest("[data-delnote]");
+  if (!del || !S.detail) return;
+  if (!confirm("ลบโน้ตนี้?")) return;
+  try { await call(`/conversations/${encodeURIComponent(S.detail.psid)}/notes/${del.dataset.delnote}/delete`, {}); $("#layer").innerHTML = ""; threadSig = infoSig = ""; refresh(true); } catch (x) { toast(x.message, "err"); }
+});
+
+// ===================================================================== stats
+let statsDays = 1;
+async function openStats() {
+  S.view = "stats"; S.selected = null; S.detail = null;
+  document.body.classList.add("open");
+  infoSig = ""; $("#info").innerHTML = `<div class="info-empty">สถิตินับตามเวลาไทย<br>ค่า Claude เป็นค่าประมาณจาก token ที่ใช้จริง</div>`;
+  renderList(true);
+  threadSig = headSig = composerKey = "";
+  const main = $("#main");
+  main.innerHTML = `<div class="chat-head"><button class="icon-btn back" id="back" aria-label="กลับ">${icon("back")}</button>
+    <div class="who"><div class="name"><span>สถิติและค่าใช้จ่าย</span></div><div class="summary">นับตามเวลาไทย</div></div>
+    <div class="seg">${[[1, "วันนี้"], [7, "7 วัน"], [30, "30 วัน"]].map(([d, t]) => `<button data-d="${d}" class="${d === statsDays ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="stats" id="statsBody"><div class="cards">${Array.from({ length: 5 }, () => `<div class="card"><div class="sk" style="width:60%"></div><div class="sk" style="width:40%;height:24px;margin-top:10px"></div></div>`).join("")}</div></div>`;
+  $("#back").onclick = closeChat;
+  $$("[data-d]", main).forEach((b) => (b.onclick = () => { statsDays = Number(b.dataset.d); openStats(); }));
+  let s;
+  try { s = await call("/stats?days=" + statsDays); } catch (e) { $("#statsBody").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (S.view !== "stats") return;
+  const n = (x) => Number(x || 0).toLocaleString();
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
+  const incoming = s.incoming.reduce((a, r) => a + r.messages, 0);
+  const chats = s.incoming.reduce((a, r) => a + r.chats, 0);
+  const byCh = s.incoming.map((r) => `${r.channel === "line" ? "LINE" : "Messenger"} ${n(r.chats)}`).join(" · ");
+  const mins = (m) => (m == null ? "–" : m < 60 ? `${Math.round(m)} นาที` : `${(m / 60).toFixed(1)} ชม.`);
+  const names = new Set([...Object.keys(s.perAdmin), ...Object.keys(s.devices || {})]);
+  const rows = [...names].map((a) => [a, s.perAdmin[a] || { approved: 0, edited: 0, manual: 0, dismissed: 0 }, (s.devices || {})[a] || 0])
+    .sort((x, y) => y[1].approved + y[1].edited + y[1].manual - (x[1].approved + x[1].edited + x[1].manual));
+  $("#statsBody").innerHTML = `
+    <div class="cards">
+      <div class="card"><div class="k">แชทที่ลูกค้าทัก</div><div class="v">${n(chats)}</div><div class="s">${n(incoming)} ข้อความ${byCh ? " · " + byCh : ""}</div></div>
+      <div class="card"><div class="k">เวลาตอบ (ค่ากลาง)</div><div class="v">${mins(s.response?.median_min)}</div><div class="s">เฉลี่ย ${mins(s.response?.avg_min)} · จากลูกค้าทักถึงกดส่ง</div></div>
+      <div class="card"><div class="k">ส่งจากร่าง AI</div><div class="v">${n(s.count.sent)}</div><div class="s">ส่งตามร่าง ${pct(s.count.as_is, s.count.sent)} · แก้ก่อนส่ง ${pct(s.count.edited, s.count.sent)}</div></div>
+      <div class="card"><div class="k">AI ร่างทั้งหมด</div><div class="v">${n(s.count.drafts)}</div><div class="s">ต้องให้คนดู ${n(s.count.needs_human)} · ไม่ตอบ ${n(s.count.dismissed)}</div></div>
+      <div class="card accent"><div class="k">ค่า Claude โดยประมาณ</div><div class="v">฿${n(Math.round(s.cost_usd * 35))}</div><div class="s">$${s.cost_usd.toFixed(2)} · ${esc(s.model)} · คิด 35 บาท/ดอลลาร์${s.ai?.usd_per_call != null ? ` · เฉลี่ย ฿${(s.ai.usd_per_call * 35).toFixed(2)}/ครั้ง` : ""}</div></div>
+    </div>
+    <h3 class="sec">ทีมแอดมิน</h3>
+    <table class="t"><thead><tr><th>แอดมิน</th><th>ส่งตามร่าง</th><th>แก้แล้วส่ง</th><th>พิมพ์เอง</th><th>ไม่ตอบ</th><th>เปิดแจ้งเตือน</th></tr></thead><tbody>
+      ${rows.length ? rows.map(([a, v, dev]) => `<tr><td>${esc(a)}</td><td>${n(v.approved)}</td><td>${n(v.edited)}</td><td>${n(v.manual)}</td><td>${n(v.dismissed)}</td><td>${dev ? `${dev} เครื่อง` : `<span style="color:var(--red)">ยังไม่เปิด</span>`}</td></tr>`).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--text-3)">ยังไม่มีข้อมูลในช่วงนี้</td></tr>`}
+    </tbody></table>
+    <div class="hint">เรียก Claude ${n(s.ai?.calls)} ครั้ง${s.ai?.skipped ? ` · ข้ามไม่เรียก AI ${n(s.ai.skipped)} ครั้ง (ข้อความขอบคุณ/สติกเกอร์)` : ""}${s.ai?.cache_hit != null ? ` · ใช้คลังความรู้จากแคช ${Math.round(s.ai.cache_hit * 100)}%` : ""}<br>Token: อ่าน ${n(s.tokens.input)} · เขียน ${n(s.tokens.output)} · อ่านจากแคช ${n(s.tokens.cache_read)} · เขียนแคช ${n(s.tokens.cache_write)} — ยอดเรียกเก็บจริงดูที่ platform.claude.com</div>`;
+}
+
+// ===================================================================== menu
+function openMenu(anchor) {
+  const m = $("#menu");
+  if (!m.hidden) return (m.hidden = true);
+  const on = $("#bell").dataset.on === "1";
+  m.innerHTML = `<div class="who">เข้าระบบเป็น<b>${esc(S.me.name || "…")}</b></div>
+    <button data-a="stats">${icon("chart", "sm")}สถิติและค่าใช้จ่าย</button>
+    <button data-a="tpl">${icon("tpl", "sm")}ข้อความสำเร็จรูป</button>
+    <div class="sep"></div>
+    <button data-a="push">${icon(on ? "bellOff" : "bell", "sm")}${on ? "ปิดแจ้งเตือนเครื่องนี้" : "เปิดแจ้งเตือนเครื่องนี้"}</button>
+    ${on ? `<button data-a="test">${icon("bell", "sm")}ส่งแจ้งเตือนทดสอบ</button>` : ""}
+    <button data-a="undo" class="toggle"><span>${icon("timer", "sm")}หน่วงส่ง 5 วิ (กดยกเลิกได้)</span><span class="switch ${S.undo ? "on" : ""}"></span></button>
+    <button data-a="next" class="toggle"><span>${icon("next", "sm")}ส่งแล้วไปแชทถัดไป</span><span class="switch ${S.autoNext ? "on" : ""}"></span></button>
+    <div class="themes">${[["auto", "ตามเครื่อง"], ["light", "สว่าง"], ["dark", "มืด"]].map(([k, t]) => `<button data-theme="${k}" class="${S.theme === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${matchMedia("(pointer:fine)").matches ? `<button data-a="keys">${icon("key", "sm")}คีย์ลัด</button>` : ""}
+    <div class="sep"></div>
+    <button data-a="logout" style="color:var(--red)">${icon("logout", "sm")}ออกจากระบบ</button>`;
+  m.hidden = false;
+  const r = anchor.getBoundingClientRect();
+  m.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)) + "px";
+  m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + "px";
+}
+$("#menuBtn").onclick = (e) => { e.stopPropagation(); openMenu(e.currentTarget); };
+document.addEventListener("click", (e) => { if (!e.target.closest("#menu") && !e.target.closest("#menuBtn") && !e.target.closest("#bell")) $("#menu").hidden = true; });
+$("#menu").onclick = async (e) => {
+  const t = e.target.closest("[data-theme]");
+  if (t) { S.theme = t.dataset.theme; store.set("theme", S.theme); applyTheme(); $$("#menu [data-theme]").forEach((b) => b.classList.toggle("on", b === t)); return; }
+  const a = e.target.closest("[data-a]")?.dataset.a;
+  if (!a) return;
+  if (a === "undo" || a === "next") {
+    if (a === "undo") { S.undo = !S.undo; store.set("undo", S.undo ? "1" : "0"); }
+    else { S.autoNext = !S.autoNext; store.set("autoNext", S.autoNext ? "1" : "0"); composerKey = ""; if (S.detail) renderComposer(); }
+    e.target.closest("button").querySelector(".switch").classList.toggle("on", a === "undo" ? S.undo : S.autoNext);
+    return;
+  }
+  $("#menu").hidden = true;
+  try {
+    if (a === "stats") openStats();
+    if (a === "tpl") openTemplates(true);
+    if (a === "push") await ($("#bell").dataset.on === "1" ? disablePush() : enablePush());
+    if (a === "test") { const r = await call("/push/test", {}); toast(r.sent ? `ส่งแจ้งเตือนทดสอบแล้ว (${r.sent} เครื่อง)` : "ส่งไม่สำเร็จ ลองปิดแล้วเปิดแจ้งเตือนใหม่"); }
+    if (a === "keys") sheet({ title: "คีย์ลัด", body: `<div style="line-height:2.2"><kbd>J</kbd> / <kbd>K</kbd> แชทถัดไป / ก่อนหน้า<br><kbd>Enter</kbd> เปิดแชทที่เลือก<br><kbd>/</kbd> ค้นหา<br><kbd>Ctrl</kbd>+<kbd>Enter</kbd> ส่งข้อความ<br><kbd>Esc</kbd> ปิดหน้าต่าง / กลับ</div>` });
+    if (a === "logout") {
+      const sub = await currentSub().catch(() => null);
+      if (sub) { await call("/push/unsubscribe", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+      await fetch("/auth/logout", { method: "POST", headers: { "X-GEE-CSRF": "1" } });
+      setBadge(0); store.set("dirty", "{}");
+      location.replace("/login");
+    }
+  } catch (x) { toast(x.message, "err"); }
+};
+
+// lightbox
+document.addEventListener("click", (e) => {
+  const z = e.target.closest("[data-zoom]");
+  if (!z) return;
+  $("#layer").innerHTML = `<div class="lightbox" id="lb"><a href="${esc(z.dataset.zoom)}" target="_blank" rel="noopener">เปิดรูปเต็ม</a><img src="${esc(z.dataset.zoom)}" alt="รูปจากลูกค้า"></div>`;
+  $("#lb").onclick = (ev) => { if (ev.target.tagName !== "A") $("#layer").innerHTML = ""; };
+});
+
+// keyboard (desktop)
+document.addEventListener("keydown", (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if (e.key === "Escape") {
+    if ($("#layer").innerHTML) return ($("#layer").innerHTML = "");
+    if (!$("#menu").hidden) return ($("#menu").hidden = true);
+    if (typing) return document.activeElement.blur();
+    if (S.selected || S.view === "stats") return closeChat();
+  }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
+  if ((e.key === "j" || e.key === "k") && S.convs?.length) {
+    const cur = S.kb >= 0 ? S.kb : Math.max(0, S.convs.findIndex((c) => c.psid === S.selected));
+    S.kb = Math.max(0, Math.min(S.convs.length - 1, cur + (e.key === "j" ? 1 : -1)));
+    renderList(true);
+    $(".item.kb")?.scrollIntoView({ block: "nearest" });
+  }
+  if (e.key === "Enter" && S.kb >= 0 && S.convs?.[S.kb] && (e.target === document.body || e.target.classList?.contains("item"))) openChat(S.convs[S.kb].psid);
+});
+
+// ===================================================================== app: deep links, install, notifications
+async function openFromNotification() {
+  try {
+    if (!("caches" in window)) return;
+    const c = await caches.open("gee-nav");
+    const r = await c.match("/__open");
+    if (!r) return;
+    await c.delete("/__open");
+    const u = new URL(await r.text(), location.origin);
+    if (u.origin === location.origin) openChat(u.searchParams.get("c"));
+  } catch {}
+}
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+function banner(text, { key, warn, action } = {}) {
+  if (key && store.get(key)) return;
+  const b = $("#banner");
+  b.className = "banner" + (warn ? " warn" : "");
+  b.querySelector("span").textContent = text;
+  const act = $("#bannerAct");
+  act.hidden = !action;
+  if (action) { act.textContent = action.label; act.onclick = action.run; }
+  b.hidden = false;
+  $("#bannerClose").onclick = () => { b.hidden = true; if (key) store.set(key, "1"); };
+}
+function hideBanner() { $("#banner").hidden = true; }
+
+let swReg = null;
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").then((r) => { swReg = r; resyncPush(); }).catch(() => updateBell());
+  navigator.serviceWorker.addEventListener("message", (e) => {
+    if (e.data?.type === "open") { caches?.delete?.("gee-nav")?.catch?.(() => {}); openChat(new URL(e.data.url, location.origin).searchParams.get("c")); }
+  });
+} else updateBell();
+
+let installEvt = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#install").hidden = false; });
+$("#install").onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $("#install").hidden = true; };
+addEventListener("appinstalled", () => { $("#install").hidden = true; toast("ติดตั้งแอปแล้ว เปิดจากไอคอน GEE แชท ได้เลย"); });
+
+async function currentSub() {
+  if (!pushSupported) return null;
+  const reg = swReg || (await navigator.serviceWorker.ready);
+  return reg.pushManager.getSubscription();
+}
+async function updateBell() {
+  const on = pushSupported && Notification.permission === "granted" && !!(await currentSub().catch(() => null));
+  const b = $("#bell");
+  b.innerHTML = icon(on ? "bell" : "bellOff") + (on ? "" : '<span class="dot"></span>');
+  b.dataset.on = on ? "1" : "";
+  b.title = on ? "แจ้งเตือนเปิดอยู่" : "แตะเพื่อเปิดแจ้งเตือน";
+  // Tell the person when this device will not be notified — the main way chats get missed.
+  if (!window.isSecureContext) banner("เปิดผ่านลิงก์ https เพื่อติดตั้งเป็นแอปและรับแจ้งเตือน — ลิงก์ในวง LAN ใช้ได้แค่หน้าเว็บ", { key: "hint_https" });
+  else if (isIOS && !standalone) banner("ติดตั้งเป็นแอป: ปุ่มแชร์ ⬆️ → “เพิ่มไปยังหน้าจอโฮม” แล้วเปิดจากไอคอน เพื่อรับแจ้งเตือน", { key: "hint_ios_install" });
+  else if (!on && pushSupported && sessionStorage.getItem("hint_push") !== "1") {
+    banner("เครื่องนี้ยังไม่เปิดแจ้งเตือน", { warn: true, action: { label: "เปิด", run: () => enablePush().catch((e) => toast(e.message, "err")) } });
+    $("#bannerClose").onclick = () => { hideBanner(); try { sessionStorage.setItem("hint_push", "1"); } catch {} };
+  } else if (on && $("#banner").classList.contains("warn")) hideBanner();
+  return on;
+}
+const b64ToBytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function resyncPush() {
+  if (!pushSupported || Notification.permission !== "granted") return updateBell();
+  try {
+    const reg = swReg || (await navigator.serviceWorker.ready);
+    const { publicKey } = await call("/push/key");
+    let sub = await reg.pushManager.getSubscription();
+    const key = sub?.options?.applicationServerKey;
+    const same = key && btoa(String.fromCharCode(...new Uint8Array(key))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") === publicKey;
+    if (sub && !same) { await sub.unsubscribe().catch(() => {}); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+    await call("/push/subscribe", { subscription: sub.toJSON() });
+  } catch {}
+  return updateBell();
+}
+async function enablePush() {
+  if (!pushSupported) {
+    if (isIOS && !standalone) return banner("iPhone รับแจ้งเตือนได้เมื่อติดตั้งเป็นแอปแล้ว: ปุ่มแชร์ ⬆️ → “เพิ่มไปยังหน้าจอโฮม” แล้วเปิดจากไอคอน (iOS 16.4 ขึ้นไป)");
+    return toast(window.isSecureContext ? "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน" : "ต้องเปิดผ่านลิงก์ https ก่อน");
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") return toast("ยังไม่ได้อนุญาตการแจ้งเตือน — เปิดได้ในการตั้งค่าของเครื่อง");
+  const reg = swReg || (await navigator.serviceWorker.ready);
+  const { publicKey } = await call("/push/key");
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+  await call("/push/subscribe", { subscription: sub.toJSON() });
+  await updateBell();
+  const r = await call("/push/test", {});
+  toast(r.sent ? "เปิดแจ้งเตือนแล้ว — ส่งแจ้งเตือนทดสอบมาที่เครื่องนี้" : "เปิดแจ้งเตือนแล้ว");
+}
+async function disablePush() {
+  const sub = await currentSub().catch(() => null);
+  if (sub) { await call("/push/unsubscribe", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+  await updateBell();
+  toast("ปิดแจ้งเตือนบนเครื่องนี้แล้ว");
+}
+$("#bell").onclick = () => ($("#bell").dataset.on === "1" ? openMenu($("#menuBtn")) : enablePush().catch((e) => toast("เปิดแจ้งเตือนไม่ได้: " + e.message, "err")));
+
+// ===================================================================== start
+const startChat = new URLSearchParams(location.search).get("c");
+if (startChat) history.replaceState(null, "", "/admin");
+renderList(true);
+renderMain();
+(async () => {
+  await syncPending(true); // know who "I" am before showing who else is viewing
+  await refresh(true);
+  if (startChat) openChat(startChat);
+  // Desktop: open the longest-waiting chat right away so work can start.
+  else if (innerWidth >= 900 && S.filter === "open" && S.convs?.length && !S.selected) openChat(S.convs[0].psid);
+  syncPending(true);
+  openFromNotification();
+})();
+setInterval(() => { if (!document.hidden) refresh(); }, 4000);
+setInterval(() => { if (!document.hidden && (S.convs || []).some((c) => c.waiting_since)) renderList(); }, 30000); // keep "รอ x นาที" fresh
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  refresh(true); syncPending(true); openFromNotification(); resyncPush(); heartbeat();
+});
+</script>
+</body>
+</html>

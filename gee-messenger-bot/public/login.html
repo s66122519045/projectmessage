@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เข้าสู่ระบบ GEE แชท</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a22" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GEE แชท">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root { --bg: #f4f5f7; --panel: #fff; --line: #e3e7ed; --text: #121826; --muted: #5d6779; --accent: #0b7a55; --accent-ink: #fff; --danger: #bf2229; --danger-soft: #fde7e7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c0f14; --panel: #151a22; --line: #262d39; --text: #eef1f6; --muted: #9aa4b4; --accent: #2fbf8a; --accent-ink: #03261a; --danger: #ff8d8d; --danger-soft: #3b1719; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--text); font: 16px/1.6 "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  display: grid; place-items: center; min-height: 100vh; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+form { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 32px 24px 26px; box-shadow: 0 16px 40px rgba(16,24,40,.08); }
+.logo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.logo img { width: 52px; height: 52px; border-radius: 14px; }
+h1 { font-size: 20px; margin: 0; }
+.sub { color: var(--muted); font-size: 14px; margin: 0; }
+label { display: block; font-size: 14px; color: var(--muted); margin: 14px 0 4px; }
+input { width: 100%; font: inherit; font-size: 16px; color: inherit; height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); background: var(--panel); }
+button { width: 100%; margin-top: 22px; font: inherit; font-weight: 600; height: 50px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); cursor: pointer; font-size: 16px; }
+button:disabled { opacity: .6; }
+.err { display: none; margin-top: 14px; background: var(--danger-soft); color: var(--danger); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<form id="f" autocomplete="on">
+  <div class="logo"><img src="/icons/icon-192.png" alt=""><div><h1>GEE แชทลูกค้า</h1><p class="sub">Messenger + LINE OA</p></div></div>
+  <label for="name">ชื่อแอดมิน</label>
+  <input id="name" name="username" autocomplete="username" autocapitalize="off" required>
+  <label for="password">รหัสผ่าน</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button id="go" type="submit">เข้าสู่ระบบ</button>
+  <div class="err" id="err"></div>
+</form>
+<script>
+const f = document.getElementById("f"), err = document.getElementById("err"), go = document.getElementById("go");
+try { document.getElementById("name").value = localStorage.getItem("gee_last_admin") || ""; } catch {}
+f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  go.disabled = true; err.style.display = "none";
+  const name = f.username.value.trim();
+  try {
+    const r = await fetch("/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, password: f.password.value, next: new URLSearchParams(location.search).get("next") }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "เข้าสู่ระบบไม่สำเร็จ");
+    try { localStorage.setItem("gee_last_admin", name); } catch {}
+    // Only ever go to a page of this app after login.
+    const next = new URL(data.next || "/admin", location.origin);
+    location.replace(next.origin === location.origin && next.pathname.startsWith("/admin") ? next.pathname + next.search : "/admin");
+  } catch (x) {
+    err.textContent = x.message; err.style.display = "block"; go.disabled = false;
+  }
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>
